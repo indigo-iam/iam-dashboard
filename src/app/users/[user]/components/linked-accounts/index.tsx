@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import { TabPanel } from "@/components/tabs";
+import { BrowserCertificate } from "@/models/certs";
 import { Certificate, OidcId, SamlId, SSHKey } from "@/models/indigo-user";
 import { OidcAccounts } from "./oidc";
 import { SamlAccounts } from "./saml";
@@ -18,6 +19,7 @@ type LinkedAccountsProps = {
   samlIds: SamlId[];
   certificates: Certificate[];
   sshKeys: SSHKey[];
+  browserCertificate: BrowserCertificate | null;
   isAdmin: boolean;
 };
 
@@ -31,6 +33,7 @@ export function LinkedAccounts(props: Readonly<LinkedAccountsProps>) {
     samlIds,
     certificates,
     sshKeys,
+    browserCertificate,
     isAdmin,
   } = props;
   return (
@@ -48,6 +51,7 @@ export function LinkedAccounts(props: Readonly<LinkedAccountsProps>) {
         userName={userName}
         userFormattedName={userFormattedName}
         certificates={certificates}
+        browserCertificate={browserCertificate}
         isAdmin={isAdmin}
       />
       <SSHKeys userId={userId} sshKeys={sshKeys} isMe={isMe} />

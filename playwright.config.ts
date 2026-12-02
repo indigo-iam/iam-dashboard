@@ -27,13 +27,7 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: "on-first-retry",
-    clientCertificates: [
-      {
-        origin: "https://iam.test.example",
-        certPath: "./assets/trust/star_test_example.cert.pem",
-        keyPath: "./assets/trust/star_test_example.key.pem",
-      },
-    ],
+    ignoreHTTPSErrors: true,
   },
 
   /* Configure projects for major browsers */

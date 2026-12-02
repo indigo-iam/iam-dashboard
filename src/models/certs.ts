@@ -7,3 +7,11 @@ export type CertLinkRequest = {
   label: string;
   pemEncodedCertificate: string;
 };
+
+export type BrowserCertificate = {
+  pemEncodedCertificate: string;
+  subjectDn: string;
+  issuerDn: string;
+  validTo: string;
+  verify: string;
+};

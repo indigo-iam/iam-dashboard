@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025 Istituto Nazionale di Fisica Nucleare
+// SPDX-FileCopyrightText: 2026 Istituto Nazionale di Fisica Nucleare
 //
 // SPDX-License-Identifier: EUPL-1.2
 
@@ -22,8 +22,9 @@ import {
 import { Select, Option } from "@/components/select";
 import { Textarea } from "@/components/textarea";
 import { useToaster } from "@/components/toaster";
-import { linkCertificate, sendCertificateLinkRequest } from "@/services/certs";
 import { useProgressBar } from "@/components/progress-bar";
+
+import { linkCertificate, sendCertificateLinkRequest } from "@/services/certs";
 
 type CertificateType = "pem" | "issuer";
 
@@ -161,14 +162,12 @@ type LinkCertificateModalProps = ModalProps & {
 
 function LinkCertificateModal(props: Readonly<LinkCertificateModalProps>) {
   const { show, onClose, userId, userName } = props;
-  const [error, setError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { startTransition } = useProgressBar();
   const { toast } = useToaster();
 
   function close() {
     onClose();
-    setError(null);
   }
 
   function submit() {
@@ -185,9 +184,7 @@ function LinkCertificateModal(props: Readonly<LinkCertificateModalProps>) {
     startTransition(async () => {
       const res = await linkCertificate(userId, label, cert);
       toast(res);
-      if (res.type === "error") {
-        setError(res.description ?? "unknown error");
-      } else {
+      if (res.type === "success") {
         formRef.current?.reset();
         close();
       }
@@ -196,7 +193,7 @@ function LinkCertificateModal(props: Readonly<LinkCertificateModalProps>) {
 
   return (
     <ConfirmModal
-      title="Link certificate"
+      title="Add custom certificate"
       show={show}
       onClose={close}
       formRef={formRef}
@@ -220,19 +217,18 @@ function LinkCertificateModal(props: Readonly<LinkCertificateModalProps>) {
           rows={8}
         />
       </Field>
-      {error && <p className="text-danger">{error}</p>}
     </ConfirmModal>
   );
 }
 
-type CertificateModalProps = ModalProps & {
+type LinkCustomCertificateModalProps = ModalProps & {
   isAdmin: boolean;
   userId: string;
   userName: string;
 };
 
-export default function CertificateModal(
-  props: Readonly<CertificateModalProps>
+export function LinkCustomCertificateModal(
+  props: Readonly<LinkCustomCertificateModalProps>
 ) {
   const { show, onClose, isAdmin, userId, userName } = props;
   if (isAdmin) {

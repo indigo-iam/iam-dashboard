@@ -20,6 +20,18 @@ export function useDeferredCallback() {
   };
 }
 
+export function useDOMLoaded() {
+  const [domLoaded, setDomLoaded] = useState(false);
+  const lock = useRef(false);
+  useEffect(() => {
+    if (!lock.current) {
+      setDomLoaded(true);
+      lock.current = true;
+    }
+  }, []);
+  return domLoaded;
+}
+
 export function useDisabled() {
   const [disabled, setDisabled] = useState(true);
   const lock = useRef(false);

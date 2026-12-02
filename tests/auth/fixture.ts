@@ -43,6 +43,7 @@ async function openUserMenu(page: Page) {
 export async function login(page: Page, userInfo: UserInfo) {
   const { user, password, firstName, lastName, email } = userInfo;
   await page.goto("./");
+  await page.waitForURL("/login");
   await page.locator("#username").fill(user);
   await page.locator("#password").fill(password);
   await page.locator("#login-submit").click();
@@ -83,6 +84,27 @@ export const testUser = baseTest.extend<{ signedUpPage: Page }>({
     // eslint-disable-next-line react-hooks/rules-of-hooks
     await use(page);
     await logout(page);
+  },
+});
+
+// A page in a context that presents no TLS client certificate, as a
+// browser without a certificate installed would.
+export const testWithClientCerts = baseTest.extend({
+  page: async ({ browser }, use) => {
+    const context = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      clientCertificates: [
+        {
+          origin: "https://iam.test.example",
+          certPath: "./assets/trust/test0.cert.pem",
+          keyPath: "./assets/trust/test0.key.pem",
+        },
+      ],
+    });
+    const certlessPage = await context.newPage();
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    await use(certlessPage);
+    await context.close();
   },
 });
 

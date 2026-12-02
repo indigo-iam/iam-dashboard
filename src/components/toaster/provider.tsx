@@ -13,6 +13,8 @@ import {
   type ToastProps,
   type ToastTypes,
 } from "./toast";
+import { createPortal } from "react-dom";
+import { useDOMLoaded } from "@/utils/hooks";
 
 let nextToastId = 0;
 
@@ -29,6 +31,7 @@ export function ToasterProvider(props: Readonly<ToasterProviderProps>) {
   const { children } = props;
   const [toasts, setToasts] = useState<ToastProps[]>([]);
   const [closingIds, setClosingIds] = useState<Set<number>>(new Set());
+  const domLoaded = useDOMLoaded();
 
   const toast = useCallback(
     (options: { title: string; description?: string; type: ToastTypes }) => {
@@ -88,7 +91,11 @@ export function ToasterProvider(props: Readonly<ToasterProviderProps>) {
     [toast, success, warning, error, close]
   );
 
-  return (
+  if (!domLoaded) {
+    return;
+  }
+
+  return createPortal(
     <ToasterContext.Provider value={contextValue}>
       {children}
       <div className="fixed top-0 right-0 z-50 m-8 min-h-fit">
@@ -98,6 +105,7 @@ export function ToasterProvider(props: Readonly<ToasterProviderProps>) {
           })}
         </div>
       </div>
-    </ToasterContext.Provider>
+    </ToasterContext.Provider>,
+    globalThis.document.body
   );
 }

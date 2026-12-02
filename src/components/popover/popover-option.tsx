@@ -20,7 +20,7 @@ export function PopoverOption(props: Readonly<PopoverOptionProps>) {
       type="button"
       popoverTarget={popoverTarget}
       popoverTargetAction="hide"
-      className="hover:not:dark:text-gray-500 data-danger:text-danger dark:data-danger:text-danger-light group mx-auto flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-base whitespace-nowrap text-gray-700 transition enabled:hover:bg-gray-200 disabled:cursor-not-allowed disabled:text-gray-300 dark:text-white enabled:dark:hover:bg-gray-500"
+      className="hover:not:dark:text-gray-500 data-danger:text-danger dark:data-danger:text-danger-light group mx-auto flex w-full min-w-24 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm whitespace-nowrap text-gray-700 transition enabled:hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 dark:text-white enabled:dark:hover:bg-gray-500"
     />
   );
 }

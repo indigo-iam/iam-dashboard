@@ -218,8 +218,12 @@ async function unlinkExternalAccount(
     userId
   );
   if (response.ok) {
-    revalidatePath(`/users/${userId}`);
-    return;
+    refresh();
+    return {
+      type: "success",
+      title:
+        accountType === "X509" ? "Certificate unlinked" : "Account unlinked",
+    };
   }
   const msg = await response.text();
   return {

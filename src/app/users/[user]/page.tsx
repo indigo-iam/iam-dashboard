@@ -8,6 +8,7 @@ import { UserIcon } from "@heroicons/react/24/solid";
 import { getSession, isUserAdmin } from "@/auth";
 import { Tab, TabGroup, TabList, TabPanels } from "@/components/tabs";
 import { Container, Header, Section } from "@/components/layout";
+import { getBrowserClientCertificate } from "@/services/certs";
 import { fetchMe } from "@/services/me";
 import { fetchUser, statusMFA } from "@/services/users";
 import {
@@ -44,6 +45,8 @@ export default async function UserPage(props: Readonly<UserPageProps>) {
     redirect("/");
   }
   const mfaEnabled = await statusMFA();
+  const browserCertificate = await getBrowserClientCertificate();
+
   const userId = user.id;
   const userName = user.userName ?? "unknown userName";
   const userDisplay = user.displayName ?? "unknown user displayName";
@@ -132,6 +135,7 @@ export default async function UserPage(props: Readonly<UserPageProps>) {
               samlIds={samlIds}
               certificates={certificates}
               sshKeys={sshKeys}
+              browserCertificate={browserCertificate}
               isAdmin={isAdmin}
             />
             <AttributesAndLabels

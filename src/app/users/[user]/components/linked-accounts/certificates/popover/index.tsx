@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import {
+  CheckBadgeIcon,
   GlobeAltIcon,
   ListBulletIcon,
   PencilSquareIcon,
@@ -17,14 +18,13 @@ import {
   PopoverOption,
   PopoverPanel,
 } from "@/components/popover";
+import { BrowserCertificate } from "@/models/certs";
 
 import {
   LinkBrowserCertificateModal,
   LinkCustomCertificateModal,
   LinkProxyCertificateModal,
 } from "../modals";
-import { BrowserCertificate } from "@/models/certs";
-import { CheckBadgeIcon } from "@heroicons/react/24/outline";
 
 type LinkCertificatesPopoverProps = {
   userId: string;

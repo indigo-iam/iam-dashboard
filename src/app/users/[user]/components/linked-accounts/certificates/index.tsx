@@ -156,10 +156,9 @@ export function Certificates(props: Readonly<CertificateProps>) {
     isAdmin,
   } = props;
 
-  const certAlreadyLinked =
-    certificates.findIndex(
-      c => c.pemEncodedCertificate === browserCertificate?.pemEncodedCertificate
-    ) >= 0;
+  const certAlreadyLinked = certificates.some(
+    c => c.pemEncodedCertificate === browserCertificate?.pemEncodedCertificate
+  );
 
   const canSelfLink = isMe && !!browserCertificate && !certAlreadyLinked;
 

@@ -99,13 +99,13 @@ export async function linkBrowserCertificate(): Promise<Notification> {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(SESSION_COOKIE)?.value;
   if (!sessionCookie) {
-    console.error({
+    return {
       type: "error",
       title: "Cannot link certificate",
       description:
         "No IAM session found. Present your client certificate and load the " +
         "IAM login page first, then try again.",
-    });
+    };
   }
   const csrfCookie = cookieStore.get(CSRF_COOKIE)?.value;
   const headers: Record<string, string> = {

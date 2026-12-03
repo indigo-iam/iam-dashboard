@@ -60,7 +60,6 @@ function CertificateView(props: Readonly<CertificateViewProps>) {
 
 type CertificateListProps = {
   isAdmin: boolean;
-  isMe: boolean;
   userId: string;
   userName: string;
   userFormattedName: string;
@@ -70,7 +69,6 @@ type CertificateListProps = {
 function CertificateList(props: Readonly<CertificateListProps>) {
   const {
     isAdmin, //
-    isMe,
     userId,
     userName,
     userFormattedName,
@@ -91,7 +89,6 @@ function CertificateList(props: Readonly<CertificateListProps>) {
               userId={userId}
               userName={userName}
               isAdmin={isAdmin}
-              isMe={isMe}
               variant="solid"
             />
           )}
@@ -188,7 +185,6 @@ export function Certificates(props: Readonly<CertificateProps>) {
                     userId={userId}
                     userName={userName}
                     isAdmin={isAdmin}
-                    isMe={isMe}
                     browserCertificate={browserCertificate}
                     variant="solid"
                   />
@@ -197,12 +193,10 @@ export function Certificates(props: Readonly<CertificateProps>) {
                   userId={userId}
                   userName={userName}
                   isAdmin={isAdmin}
-                  isMe={isMe}
                   variant="solid"
                 />
               </div>
             </div>
-            //isAdmin && isMe
           )}
           {isAdmin && !isMe && (
             <div className="flex flex-col items-center gap-2">
@@ -213,7 +207,6 @@ export function Certificates(props: Readonly<CertificateProps>) {
                 userId={userId}
                 userName={userName}
                 isAdmin={isAdmin}
-                isMe={isMe}
                 variant="solid"
               />
             </div>
@@ -229,7 +222,6 @@ export function Certificates(props: Readonly<CertificateProps>) {
                   userId={userId}
                   userName={userName}
                   isAdmin={isAdmin}
-                  isMe={isMe}
                   browserCertificate={browserCertificate}
                   variant="solid"
                 />
@@ -261,7 +253,6 @@ export function Certificates(props: Readonly<CertificateProps>) {
       <div className="space-y-4 divide-y">
         <CertificateList
           isAdmin={isAdmin}
-          isMe={isMe}
           userId={userId}
           userName={userName}
           userFormattedName={userFormattedName}

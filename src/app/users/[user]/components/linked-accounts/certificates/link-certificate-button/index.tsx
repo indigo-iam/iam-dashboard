@@ -17,7 +17,6 @@ type LinkButtonProps = {
   userId: string;
   userName: string;
   isAdmin: boolean;
-  isMe: boolean;
   browserCertificate?: BrowserCertificate | null;
   variant?: "solid" | "outline";
 };

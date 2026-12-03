@@ -21,9 +21,14 @@ const CSRF_HEADER = "X-XSRF-TOKEN";
 export async function getBrowserClientCertificate(): Promise<BrowserCertificate | null> {
   const allHeaders = await headers();
   const encodedCert = allHeaders.get("x-ssl-client-cert");
-  const pemEncodedCertificate = encodedCert
-    ? decodeURIComponent(encodedCert)
-    : null;
+  let pemEncodedCertificate: string | null = null;
+  if (encodedCert) {
+    try {
+      pemEncodedCertificate = decodeURIComponent(encodedCert);
+    } catch {
+      pemEncodedCertificate = null;
+    }
+  }
   const verify = allHeaders.get("x-ssl-client-verify");
   const subjectDn = allHeaders.get("x-ssl-client-s-dn");
   const issuerDn = allHeaders.get("x-ssl-client-i-dn");
@@ -87,12 +92,12 @@ export async function addProxyCert(cert: string): Promise<Notification> {
       title: "Failed to add proxy certificate",
       description: error ?? "unknown error",
     };
-  } else {
-    return {
-      type: "error",
-      title: await response.text(),
-    };
   }
+  return {
+    type: "error",
+    title: "Failed to add proxy certificate",
+    description: `Error ${response.status}`,
+  };
 }
 
 export async function linkBrowserCertificate(): Promise<Notification> {
@@ -126,13 +131,20 @@ export async function linkBrowserCertificate(): Promise<Notification> {
   if (response.status === 302) {
     refresh();
     return { type: "success", title: "Certificate linked to account" };
-  } else {
+  }
+  if (response.headers.get("content-type") === "application/json") {
+    const { error } = await response.json();
     return {
       type: "error",
       title: "Failed to link certificate",
-      description: await response.text(),
+      description: error ?? `Error ${response.status}`,
     };
   }
+  return {
+    type: "error",
+    title: "Failed to link certificate",
+    description: `Error ${response.status}`,
+  };
 }
 
 export async function linkCertificate(
@@ -176,7 +188,7 @@ export async function linkCertificate(
 export async function deleteAccountLink(
   certificateIssuer: string,
   certificateSubject: string
-): Promise<Notification | void> {
+): Promise<Notification> {
   const searchParams = new URLSearchParams({
     certificateIssuer,
     certificateSubject,

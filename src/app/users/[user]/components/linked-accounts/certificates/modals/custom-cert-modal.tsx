@@ -62,7 +62,7 @@ function CertificateTypeRadio(
 
 function PEMField() {
   const placeholder =
-    "-----BEGIN PKCS12-----\nMIIF2gIBAzCCBf8GCSqGSIb3DQEHAaCCBf8wggVgMI...\n-----END PKCS12-----";
+    "-----BEGIN CERTIFICATE-----\nMIID...base64 encoded certificate...=\n-----END CERTIFICATE-----";
   return (
     <Field>
       <Label>Certificate</Label>

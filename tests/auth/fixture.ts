@@ -99,9 +99,9 @@ export const testWithClientCerts = baseTest.extend({
         },
       ],
     });
-    const certlessPage = await context.newPage();
+    const certPage = await context.newPage();
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    await use(certlessPage);
+    await use(certPage);
     await context.close();
   },
 });

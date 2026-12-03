@@ -255,6 +255,7 @@ export function Certificates(props: Readonly<CertificateProps>) {
           browserCertificate={browserCertificate}
           isAdmin={isAdmin}
           canSelfLink={canSelfLink}
+          isMe={isMe}
         />
       </div>
       <div className="space-y-4 divide-y">

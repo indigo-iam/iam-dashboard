@@ -32,6 +32,7 @@ type LinkCertificatesPopoverProps = {
   browserCertificate: BrowserCertificate | null;
   canSelfLink: boolean;
   isAdmin: boolean;
+  isMe: boolean;
 };
 
 export function LinkCertificatesPopover(
@@ -43,6 +44,7 @@ export function LinkCertificatesPopover(
     browserCertificate,
     canSelfLink,
     isAdmin,
+    isMe,
   } = props;
   const [show, setShow] = useState<"BROWSER" | "CUSTOM" | "PROXY">();
   const close = () => setShow(undefined);
@@ -64,10 +66,12 @@ export function LinkCertificatesPopover(
               Link browser certificate
             </PopoverOption>
           )}
-          <PopoverOption onClick={() => setShow("PROXY")}>
-            <CheckBadgeIcon className="size-5" />
-            Add proxy certificate
-          </PopoverOption>
+          {isMe && (
+            <PopoverOption onClick={() => setShow("PROXY")}>
+              <CheckBadgeIcon className="size-5" />
+              Add proxy certificate
+            </PopoverOption>
+          )}
           {isAdmin && (
             <PopoverOption onClick={() => setShow("CUSTOM")}>
               <PencilSquareIcon className="size-5" />
@@ -84,11 +88,13 @@ export function LinkCertificatesPopover(
           browserCertificate={browserCertificate}
         />
       )}
-      <LinkProxyCertificateModal
-        show={show === "PROXY"}
-        onClose={close}
-        userName={userName}
-      />
+      {isMe && (
+        <LinkProxyCertificateModal
+          show={show === "PROXY"}
+          onClose={close}
+          userName={userName}
+        />
+      )}
       {isAdmin && (
         <LinkCustomCertificateModal
           show={show === "CUSTOM"}

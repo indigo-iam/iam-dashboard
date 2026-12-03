@@ -487,4 +487,61 @@ test.describe("admin assigns certificate to user and user self-assigns proxy", (
       });
     }
   );
+
+  testAdmin(
+    "admin cannot link proxy certificate to another user",
+    async ({ signedUpPage }) => {
+      const page = signedUpPage;
+
+      await test.step("enable admin mode", async () => {
+        await enableAdminMode(page);
+      });
+
+      await test.step("navigate to Test User page", async () => {
+        await navigateToTestUserPage(
+          page,
+          `${TEST_USER.firstName} ${TEST_USER.lastName}`
+        );
+      });
+
+      await test.step("select linked account tab", async () => {
+        await changeTabPanel(page, "LINKED ACCOUNTS");
+      });
+
+      await test.step("ensure the user has a certificate", async () => {
+        const x509 = await getX509Panel(page);
+        const certs = x509.getByRole("listitem");
+        if ((await certs.count()) === 0) {
+          const dialog = await linkCertificate(page, true);
+          await expect(dialog).toBeHidden();
+        }
+        await expect(certs).not.toHaveCount(0);
+      });
+
+      await test.step("'Add proxy certificate' is not offered", async () => {
+        const popover = await openLinkCertificatePopover(page);
+        const proxyOption = popover.getByRole("button", {
+          name: "Add proxy certificate",
+        });
+        await expect(proxyOption).toBeHidden();
+      });
+
+      await test.step("'Add custom certificate' is still offered", async () => {
+        const popover = await openLinkCertificatePopover(page);
+        const customOption = popover.getByRole("button", {
+          name: "Add custom certificate",
+        });
+        await expect(customOption).toBeVisible();
+        await expect(customOption).toBeEnabled();
+      });
+
+      await test.step("cleanup: leave the user without certificates", async () => {
+        const dialog = await unlinkCertificate(page);
+        await expect(dialog).toBeHidden();
+        await dismissToast(page, "Certificate unlinked", "success");
+        const x509 = await getX509Panel(page);
+        await expect(x509.getByRole("listitem")).toHaveCount(0);
+      });
+    }
+  );
 });

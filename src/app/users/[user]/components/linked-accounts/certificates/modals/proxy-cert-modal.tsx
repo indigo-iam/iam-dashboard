@@ -55,7 +55,7 @@ export function LinkProxyCertificateModal(
       <Form onSubmit={submit}>
         <ModalBody>
           <p className="text-sm">
-            Add a managed proxy certificate to allows applications to download a
+            Add a managed proxy certificate to allow applications to download a
             fresh X.509 proxy for you via INDIGO IAM&apos;s API.
           </p>
           <Field>

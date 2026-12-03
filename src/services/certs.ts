@@ -121,12 +121,17 @@ export async function linkBrowserCertificate(): Promise<Notification> {
     method: "POST",
     headers,
     body: JSON.stringify({ _csrf: csrfCookie }),
+    redirect: "manual",
   });
-  if (response.ok) {
+  if (response.status === 302) {
     refresh();
     return { type: "success", title: "Certificate linked to account" };
   } else {
-    return { type: "error", title: await response.text() };
+    return {
+      type: "error",
+      title: "Failed to link certificate",
+      description: await response.text(),
+    };
   }
 }
 

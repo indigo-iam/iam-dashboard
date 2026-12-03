@@ -92,20 +92,28 @@ export function ToasterProvider(props: Readonly<ToasterProviderProps>) {
   );
 
   if (!domLoaded) {
-    return;
+    return (
+      <ToasterContext.Provider value={contextValue}>
+        {children}
+      </ToasterContext.Provider>
+    );
   }
 
-  return createPortal(
+  return (
     <ToasterContext.Provider value={contextValue}>
       {children}
-      <div className="fixed top-0 right-0 z-50 m-8 min-h-fit">
-        <div className="flex flex-col gap-2">
-          {toasts.map(t => {
-            return <Toast key={t.id} {...t} closing={closingIds.has(t.id)} />;
-          })}
-        </div>
-      </div>
-    </ToasterContext.Provider>,
-    globalThis.document.body
+      {createPortal(
+        <div className="fixed top-0 right-0 z-50 m-8 min-h-fit">
+          <div className="flex flex-col gap-2">
+            {toasts.map(t => {
+              return (
+                <Toast key={t.id} {...t} closing={closingIds.has(t.id)} />
+              );
+            })}
+          </div>
+        </div>,
+        globalThis.document.body
+      )}
+    </ToasterContext.Provider>
   );
 }

@@ -87,8 +87,6 @@ export const testUser = baseTest.extend<{ signedUpPage: Page }>({
   },
 });
 
-// A page in a context that presents no TLS client certificate, as a
-// browser without a certificate installed would.
 export const testWithClientCerts = baseTest.extend({
   page: async ({ browser }, use) => {
     const context = await browser.newContext({

@@ -62,6 +62,7 @@ export function General(props: Readonly<GeneralProps>) {
         userCreatedAt={userCreatedAt}
         userLastModified={userLastModified}
         userIsActive={userIsActive}
+        isAdmin={isAdmin}
       />
       <Aup
         isMe={isMe}

@@ -3,7 +3,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import { Page } from "@playwright/test";
-import { testUser, testAdmin, expect, enableAdminMode } from "../auth/fixture";
+import {
+  testUser,
+  testAdmin,
+  expect,
+  enableAdminMode,
+  TEST_USER,
+} from "../auth/fixture";
 import { changeTabPanel, dismissToast, navigateToTestUserPage } from "../utils";
 
 testUser(
@@ -212,3 +218,34 @@ testAdmin(
     });
   }
 );
+
+testAdmin("admin can edit another user's email", async ({ signedUpPage }) => {
+  const page = signedUpPage;
+  await page.waitForURL("./users/me");
+
+  await testAdmin.step("enable admin mode", async () => {
+    await enableAdminMode(page);
+  });
+
+  await testAdmin.step("navigate to test user page", async () => {
+    await navigateToTestUserPage(page, "Test User");
+  });
+
+  await testAdmin.step("admin changes the user's email", async () => {
+    const email = page.getByLabel("Email");
+    await expect(email).toBeEnabled();
+    await expect(email).toHaveValue(TEST_USER.email);
+    await email.fill("test_new@iam.test");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await dismissToast(page, "Edits saved", "success");
+    await expect(email).toHaveValue("test_new@iam.test");
+  });
+
+  await testAdmin.step("restore the original email", async () => {
+    const email = page.getByLabel("Email");
+    await email.fill(TEST_USER.email);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await dismissToast(page, "Edits saved", "success");
+    await expect(email).toHaveValue(TEST_USER.email);
+  });
+});

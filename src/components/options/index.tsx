@@ -35,9 +35,9 @@ export function Options(props: Readonly<OptionsProps>) {
         name="More"
         type="button"
         variant="plain"
-        className="group relative my-auto cursor-pointer rounded-md transition hover:bg-gray-200 data-open:bg-gray-200 dark:hover:bg-gray-500 dark:data-active:bg-gray-200 dark:data-open:bg-gray-500"
+        className="group relative my-auto cursor-pointer rounded-md transition"
       >
-        <EllipsisHorizontalIcon className="size-8 text-gray-800 dark:text-gray-400" />
+        <EllipsisHorizontalIcon className="size-6 text-gray-500 hover:text-gray-800 dark:text-gray-400" />
       </PopoverButton>
       <PopoverPanel positionArea="bottom">{children}</PopoverPanel>
     </Popover>

@@ -32,17 +32,17 @@ IAM_SCIM_INCLUDE_AUTHORITIES: true
 
 ### Client Configuration
 
-The dashboard acts as a INDIGO IAM Login Service OpenID Connect/OAuth2 client
+The dashboard acts as an INDIGO IAM Login Service OpenID Connect/OAuth2 client
 and thus, a registered client is required to receive an access token.
 
-Since INDIGO IAM v1.14.0 and above, a OpenID Connect/OAuth2 client for the new
+Since INDIGO IAM v1.14.0 and above, an OpenID Connect/OAuth2 client for the new
 dashboard is automatically registered by IAM Login Service during boot-time,
 if required.
 To automatically register the client, the `IAM_DASHBOARD_CLIENT_ID` and
 `IAM_DASHBOARD_CLIENT_SECRET` variables MUST be provided to **both** Indigo IAM
 Login Service as well as to the dashboard configuration file (see below).
 
-It is possibile to generate valid Client ID and Client Secret with
+It is possible to generate valid Client ID and Client Secret with
 
 ```shell
 IAM_DASHBOARD_CLIENT_ID=$(uuid)
@@ -56,19 +56,21 @@ described below.
 #### Redirect URIs
 
 In the client main page, add all needed redirect uris, in the form of
-`<IAM_DASHBOARD_URL>/api/oauth2/callback/indigo-iam` (without the trailing `/`).
+`<IAM_DASHBOARD_URL>/<basePath>/api/auth/oauth2/callback/indigo-iam`
+(without the trailing `/`), where `<basePath>` is the value of
+`IAM_DASHBOARD_BASE_PATH` (see the [Base Path](#base-path) section).
 
-To enable development of the dashboard on your local machine, the redirect uri
-must be:
+To enable development of the dashboard on your local machine, the redirect
+uri must be, for the default `/dev` base path:
 
 ```text
-http://localhost:3000/auth/oauth2/callback/indigo-iam
+http://localhost:3000/dev/api/auth/oauth2/callback/indigo-iam
 ```
 
 For a production deployment, the redirect uri will be, for example:
 
 ```text
-https://iam-dev.cloud.cnaf.infn.it/ui/auth/oauth2/callback/indigo-iam
+https://iam-dev.cloud.cnaf.infn.it/ui/api/auth/oauth2/callback/indigo-iam
 ```
 
 where https://iam-dev.cloud.cnaf.infn.it/ui is the URL where the dashboard is
@@ -89,11 +91,32 @@ In the _Scopes_ tab, assure that the following scopes are enabled:
 #### Grant Types
 
 In the _Grant Types_ tab, enable `authorization_code`.
-Finally, in the **Crypto** section, enable PKCE with SHA-256 has algorithm.
+Finally, in the **Crypto** section, enable PKCE with SHA-256 as algorithm.
+
+## X.509 client certificate authentication
+
+Users can install an X.509 certificate issued by a trusted Certificate
+Authority into their browser and use it to log in to the IAM login service
+(certificate-based authentication).
+
+When the dashboard is served behind the NGINX reverse proxy, the proxy asks
+for an optional TLS client certificate and verifies it against the trusted
+CA. The presented certificate details are then forwarded to the IAM login
+service and to the dashboard using the official indigo-iam `X-SSL-Client-*`
+headers (see `nginx/conf.d/default.conf`).
+
+To try the flow in the development environment, install the
+`test0.cert.pem`/`test0.key.pem` pair from `assets/trust` into a browser
+that supports client certificates (e.g. Firefox) and use it to log in to
+`https://iam.test.example`: the dashboard will then offer to link the
+certificate to your account.
+
+> **Note** certificate-based login requires the IAM instance to trust the
+> Certificate Authority that issued the certificate.
 
 ## Deployment
 
-A Docker image is automatically built using GitHub Action and available on
+A Docker image is automatically built using GitHub Actions and available on
 [Docker Hub](https://hub.docker.com/r/cnafsoftwaredevel/iam-dashboard/tags) for
 `basePath` equal to `/ui` (see section below).
 
@@ -106,9 +129,9 @@ for authentication. You could generate a secret key by running:
 openssl rand -base64 32
 ```
 
-> **Note** this is considered a sensitive credentials do decrypt session cookies
-> and thus the Access Token. Do not share the secret especially the once
-> generated for production deployment.
+> **Note** this is considered a sensitive credential used to decrypt session
+> cookies and thus the Access Token. Do not share the secret, especially the
+> once generated for production deployment.
 
 ### IAM Dashboard Configuration
 
@@ -160,7 +183,7 @@ prepared environment.
 
 ### Preparation
 
-Independently from you preferred development method, local or via Dev Containers,
+Independently from your preferred development method, local or via Dev Containers,
 it is required to register a valid domain in your `/etc/hosts` file or
 equivalent, create a self-signed Certificate Authority and Private Key and
 Public Certificate for TLS termination.
@@ -184,8 +207,8 @@ It should look like the following:
 
 #### TLS Termination
 
-Before launching the deployment, add `iam.test.example` es explained in
-[Hosts file](#hosts-file) section.
+Before launching the deployment, add `iam.test.example` as explained in
+the [Hosts file](#hosts-file) section.
 
 Now, create a self-signed certificate authority and certificate by running:
 
@@ -199,8 +222,19 @@ This will generate the following files in the `assets/trust` directory:
 assets/trust
 ├── star_test_example.cert.pem
 ├── star_test_example.key.pem
-└── star_test_example_ca.pem
+├── star_test_example_ca.pem
+├── test0.cert.pem
+├── test0.key.pem
+└── proxy.d/
+    └── 0.pem
 ```
+
+The `star_test_example` certificate is used for TLS termination, while the
+`test0` certificate is a regular user certificate issued by the Test CA: it
+is used as a browser client certificate for the
+[X.509 client certificate authentication](#x509-client-certificate-authentication)
+flow during local development and by the E2E test suite.
+`proxy.d/0.pem` is a fake VOMS proxy certificate.
 
 #### Generate `.env` file
 
@@ -224,11 +258,12 @@ The NGINX reverse proxy shipped with this project, provides the following routes
 - https://iam.test.example/dev
 - https://iam.test.example/devcontainer
 
-The `/ui` base path is used for end-to-end tests of the final docker image built
-for production IAM login service configure automatically the correct client.
+The `/ui` base path is used for the end-to-end tests of the final docker image,
+built for the production IAM login service that configures the correct client
+automatically.
 
 The `/dev` and `/devcontainer` `redirect_uri`s are configured automatically
-setting the `dev` Spring profile in IAM Login Service runs with the `dev` (see
+because the IAM Login Service runs with the `dev` Spring profile (see
 [docker-compose.yaml](docker-compose.yaml)), which registers the dashboard
 client and its redirect URIs at boot, so no manual client configuration is
 required for local development or Dev Containers.
@@ -236,14 +271,14 @@ required for local development or Dev Containers.
 ### Dev Containers
 
 This project provides a ready to use development environment by using Dev
-Containers. It is has been tested with VS Code and Zed IDEs.
+Containers. It has been tested with VS Code and Zed IDEs.
 
 #### Start the project
 
 Open the project with VS Code and click "Open in container".
 
 When the environment is ready, create the `.env` file in the root of the
-project with like:
+project like this:
 
 ```bash
 IAM_API_URL=https://iam.test.example
@@ -276,10 +311,10 @@ npm run dev
 Something similar to the following should be prompted:
 
 ```bash
-iam-dashboard@0.1.0 dev
+iam-dashboard@0.7.0 dev
 next dev
 
-  ▲ Next.js 14.2.2
+  ▲ Next.js 16.4.6
   - Local:        http://localhost:3000
   - Environments: .env
 
@@ -293,7 +328,7 @@ while the new dashboard is reachable at https://iam.test.example/devcontainer.
 #### Shutdown all containers
 
 When closing the devcontainer, it should call `docker compose down` to
-gracefully close all services. It this does not happen, to shut down all
+gracefully close all services. If this does not happen, to shut down all
 the services execute:
 
 ```bash
@@ -309,10 +344,11 @@ This project currently relies upon Node 24 LTS.
 #### Configuration
 
 This project provides a [`docker-compose.yaml`](docker-compose.yaml) file
-to start an instance of INDIGO IAM Login Service, MySQL and NGINX. This
-allows the development of the dashboard using an environment mostly similar
-to a production environment, with a reverse proxy to properly forward traffic
-IAM Login Service and IAM Dashboard upstreams. It also provides TLS termination.
+to start an instance of INDIGO IAM Login Service (with an in-memory H2
+database) and NGINX. This allows the development of the dashboard using an
+environment mostly similar to a production environment, with a reverse proxy
+to properly forward traffic to the IAM Login Service and IAM Dashboard
+upstreams. It also provides TLS termination.
 
 To start the services in background execute:
 
@@ -320,7 +356,7 @@ To start the services in background execute:
 docker compose up -d
 ```
 
-Create a file named `.env` located to the project root directory and define the
+Create a file named `.env` located in the project root directory and define the
 following variables:
 
 ```bash
@@ -348,10 +384,10 @@ npm run dev
 Something similar to the following should be prompted:
 
 ```bash
-iam-dashboard@0.1.0 dev
+iam-dashboard@0.7.0 dev
 next dev
 
-  ▲ Next.js 14.2.2
+  ▲ Next.js 16.4.6
   - Local:        http://localhost:3000
   - Environments: .env
 
@@ -371,18 +407,30 @@ In order to test every aspect of the frontend, as well as the backend side
 and the reverse proxy, the docker compose project compiles the dashboard and
 builds an image called `iam-dashboard:test`, located at https://iam.test.example/ui.
 By default, Playwright will run tests against the `https://iam.test.example/ui`
-endpoint, to the the final image that will be built during the CI/CD pipeline.
+endpoint, i.e. the final image that will be built during the CI/CD pipeline.
 
 #### Install Playwright browsers
 
-To run the tests, Playwright browser must be installed first, or on your local
-machine or inside the Dev Container.
+To run the tests, the Playwright browsers must be installed first, on your
+local machine or inside the Dev Container.
 
 To install the browsers, run:
 
 ```bash
 npx playwright install --with-deps
 ```
+
+#### Browser client certificates
+
+The E2E suite also covers the
+[X.509 client certificate authentication](#x509-client-certificate-authentication)
+flow. By default, the Playwright browsers present no TLS client certificate,
+as a regular browser without an installed certificate would. The
+`testWithClientCerts` fixture in `tests/auth/fixture.ts` instead presents
+the `assets/trust/test0.cert.pem` certificate (generated by
+[setup_trust.sh](scripts/trust/setup_trust.sh)) for the
+`https://iam.test.example` origin; the certificate tests in
+`tests/users/linked-accounts/` rely on it.
 
 #### Run the tests against built image
 
@@ -399,7 +447,7 @@ To run the test suite, first start the docker compose deployment with the
 docker compose up -d --build
 ```
 
-**Note** everything the source code is changed, the `iam-dashboard:test` image
+**Note** every time the source code is changed, the `iam-dashboard:test` image
 needs to be rebuilt.
 
 To run the tests with the command line:
@@ -426,10 +474,10 @@ docker compose up -d --build
 
 #### Run tests in local development mode
 
-It is possible to run tests on the local development mode started by
+It is possible to run tests in the local development mode started by
 `npm run dev`.
 
-Make sure the properly configure the `.env` as described in the above sections,
+Make sure to properly configure the `.env` as described in the above sections,
 using the following variables:
 
 ```bash
@@ -445,7 +493,7 @@ export NODE_EXTRA_CA_CERTS="$(pwd)/assets/trust/star_test_example_ca.pem"
 npm run dev
 ```
 
-and run tests in other shell with:
+and run tests in another shell with:
 
 ```bash
 export NODE_EXTRA_CA_CERTS="$(pwd)/assets/trust/star_test_example_ca.pem"
@@ -460,7 +508,7 @@ To run tests inside the devcontainer, first install Playwright browsers:
 npx playwright install --with-deps
 ```
 
-The configure the `.env` file with the following variables:
+Then configure the `.env` file with the following variables:
 
 ```bash
 IAM_API_URL=https://iam.test.example
@@ -474,7 +522,7 @@ In one shell, run:
 npm run dev
 ```
 
-while in other shell run the tests with:
+while in another shell run the tests with:
 
 ```bash
 npx playwright test
@@ -486,5 +534,5 @@ To use the Playwright's UI from a Dev Container, execute:
 npx playwright test --ui-host 0.0.0.0 --ui-port 8900
 ```
 
-and go to http://localhost:8900 on your browsers. To open the HTML report
+and go to http://localhost:8900 in your browser. To open the HTML report
 instead, go to http://localhost:8901.

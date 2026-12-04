@@ -4,8 +4,6 @@
 
 "use client";
 
-import { useState } from "react";
-
 import { Button } from "@/components/buttons";
 import { Form } from "@/components/form";
 import { Field } from "@/components/field";
@@ -23,19 +21,18 @@ import { useProgressBar } from "@/components/progress-bar";
 import { addProxyCert } from "@/services/certs";
 import { useToaster } from "@/components/toaster";
 
-type LinkProxyModalProps = ModalProps & {
-  userId: string;
+type LinkProxyCertificateModalProps = ModalProps & {
   userName: string;
 };
 
-function LinkProxyModal(props: Readonly<LinkProxyModalProps>) {
-  const { show, onClose, userId, userName } = props;
-  const [error, setError] = useState<string | null>(null);
+export function LinkProxyCertificateModal(
+  props: Readonly<LinkProxyCertificateModalProps>
+) {
+  const { show, onClose, userName } = props;
   const { startTransition } = useProgressBar();
-  const toast = useToaster();
+  const { toast } = useToaster();
 
   function close() {
-    setError(null);
     onClose();
   }
 
@@ -44,23 +41,23 @@ function LinkProxyModal(props: Readonly<LinkProxyModalProps>) {
     const formData = new FormData(e.currentTarget);
     const proxy = formData.get("proxy-cert") as string;
     startTransition(async () => {
-      const res = await addProxyCert(userId, proxy);
-      if (res?.type === "error") {
-        toast.error("Failed to link certificate", res.title);
-        setError(res.title);
-      } else {
-        toast.success("Proxy certificate successfully linked");
+      const res = await addProxyCert(proxy);
+      toast(res);
+      if (res?.type === "success") {
         onClose();
-        setError(null);
       }
     });
   }
 
   return (
     <Modal show={show} onClose={close}>
-      <ModalHeader>Link proxy certificate</ModalHeader>
+      <ModalHeader>Add managed X.509 proxy certificate?</ModalHeader>
       <Form onSubmit={submit}>
         <ModalBody>
+          <p className="text-sm">
+            Add a managed proxy certificate to allow applications to download a
+            fresh X.509 proxy for you via INDIGO IAM&apos;s API.
+          </p>
           <Field>
             <Label>User</Label>
             <Input defaultValue={userName} disabled />
@@ -74,7 +71,6 @@ function LinkProxyModal(props: Readonly<LinkProxyModalProps>) {
               rows={8}
             />
           </Field>
-          {error && <p className="text-danger">{error}</p>}
         </ModalBody>
         <ModalFooter>
           <Button variant="underline" type="reset" onClick={close}>
@@ -84,30 +80,5 @@ function LinkProxyModal(props: Readonly<LinkProxyModalProps>) {
         </ModalFooter>
       </Form>
     </Modal>
-  );
-}
-
-type LinkProxyButtonProps = {
-  userId: string;
-  userName: string;
-};
-
-export function LinkProxyButton(props: Readonly<LinkProxyButtonProps>) {
-  const { userId, userName } = props;
-  const [show, setShow] = useState(false);
-  const open = () => setShow(true);
-  const close = () => setShow(false);
-  return (
-    <>
-      <Button variant="outline" type="button" onClick={open}>
-        Link proxy certificate
-      </Button>
-      <LinkProxyModal
-        show={show}
-        onClose={close}
-        userId={userId}
-        userName={userName}
-      />
-    </>
   );
 }

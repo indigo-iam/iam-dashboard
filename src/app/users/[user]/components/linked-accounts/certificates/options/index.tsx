@@ -28,7 +28,7 @@ export default function CertificateOptions(
     <Options>
       <Option data-danger onClick={() => setShow("UNLINK_CERTIFICATE")}>
         <div className="flex items-center gap-2">
-          <LinkSlashIcon className="size-5" />
+          <LinkSlashIcon className="size-4" />
           <span>Unlink certificate</span>
         </div>
       </Option>

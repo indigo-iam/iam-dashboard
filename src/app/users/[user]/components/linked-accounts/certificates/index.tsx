@@ -6,12 +6,13 @@ import { IdentificationIcon } from "@heroicons/react/24/outline";
 
 import { Panel } from "@/components/layout";
 import { ListItem, UnorderedList } from "@/components/list";
+import { BrowserCertificate } from "@/models/certs";
 import { Certificate } from "@/models/indigo-user";
 import { dateToHuman, getNow } from "@/utils/dates";
 
 import LinkCertificateButton from "./link-certificate-button";
-import { LinkProxyButton } from "./link-proxy-button/";
 import CertificateOptions from "./options";
+import { LinkCertificatesPopover } from "./popover";
 
 type CertificateViewProps = {
   isAdmin: boolean;
@@ -66,7 +67,13 @@ type CertificateListProps = {
 };
 
 function CertificateList(props: Readonly<CertificateListProps>) {
-  const { isAdmin, userId, userName, userFormattedName, certificates } = props;
+  const {
+    isAdmin, //
+    userId,
+    userName,
+    userFormattedName,
+    certificates,
+  } = props;
   if (certificates.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4">
@@ -104,12 +111,34 @@ function CertificateList(props: Readonly<CertificateListProps>) {
   );
 }
 
+type BrowserCertificateViewProps = {
+  className?: string;
+  subjectDn: string;
+};
+
+function BrowserCertificateView(props: Readonly<BrowserCertificateViewProps>) {
+  const { className, subjectDn } = props;
+  return (
+    <div className={className} data-testid="authn-cert-message">
+      <p className="text-sm">
+        You authenticated with certificate <b>{subjectDn}</b> which has not been
+        linked to this account.
+      </p>
+      <p className="text-xs text-gray-500">
+        Link the certificate to your account to login in your organization with
+        it.
+      </p>
+    </div>
+  );
+}
+
 type CertificateProps = {
   isMe: boolean;
   userId: string;
   userName: string;
   userFormattedName: string;
   certificates: Certificate[];
+  browserCertificate: BrowserCertificate | null;
   isAdmin: boolean;
 };
 
@@ -120,27 +149,89 @@ export function Certificates(props: Readonly<CertificateProps>) {
     userName,
     userFormattedName,
     certificates,
+    browserCertificate,
     isAdmin,
   } = props;
+
+  const certAlreadyLinked = certificates.some(
+    c => c.pemEncodedCertificate === browserCertificate?.pemEncodedCertificate
+  );
+
+  const canSelfLink = isMe && !!browserCertificate && !certAlreadyLinked;
 
   if (certificates.length === 0) {
     return (
       <Panel>
-        <h2>X.509 certificates</h2>
+        <div className="flex items-center justify-between">
+          <h2>X.509 certificates</h2>
+        </div>
         <div className="flex flex-col items-center">
           <IdentificationIcon className="size-12 text-gray-400" />
-          <p className="p-2 text-sm">
-            {isMe && !isAdmin
-              ? "Ask to your organization administrator to link a X.509 certificate to your account."
-              : "Link a X.509 certificate to the user account."}
-          </p>
-          {isAdmin && (
-            <LinkCertificateButton
-              userId={userId}
-              userName={userName}
-              isAdmin={isAdmin}
-            />
+          {isAdmin && isMe && (
+            <div className="flex flex-col items-center gap-2">
+              {canSelfLink ? (
+                <BrowserCertificateView
+                  subjectDn={browserCertificate.subjectDn}
+                />
+              ) : (
+                <p className="text-sm">
+                  Install a certificate into your browser to link it to your
+                  account.
+                </p>
+              )}
+              <div className="flex gap-2">
+                {canSelfLink && (
+                  <LinkCertificateButton
+                    userId={userId}
+                    userName={userName}
+                    isAdmin={isAdmin}
+                    browserCertificate={browserCertificate}
+                    variant="solid"
+                  />
+                )}
+                <LinkCertificateButton
+                  userId={userId}
+                  userName={userName}
+                  isAdmin={isAdmin}
+                  variant="solid"
+                />
+              </div>
+            </div>
           )}
+          {isAdmin && !isMe && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-sm">
+                Add a certificate to the user&apos;s account.
+              </p>
+              <LinkCertificateButton
+                userId={userId}
+                userName={userName}
+                isAdmin={isAdmin}
+                variant="solid"
+              />
+            </div>
+          )}
+          {isMe &&
+            !isAdmin &&
+            (canSelfLink ? (
+              <div className="flex flex-col items-center gap-2">
+                <BrowserCertificateView
+                  subjectDn={browserCertificate.subjectDn}
+                />
+                <LinkCertificateButton
+                  userId={userId}
+                  userName={userName}
+                  isAdmin={isAdmin}
+                  browserCertificate={browserCertificate}
+                  variant="solid"
+                />
+              </div>
+            ) : (
+              <p className="text-center text-sm">
+                Install a certificate into your browser to link it to your
+                account or ask an administrator to add a certificate for you.
+              </p>
+            ))}
         </div>
       </Panel>
     );
@@ -148,29 +239,29 @@ export function Certificates(props: Readonly<CertificateProps>) {
 
   return (
     <Panel>
-      <div className="flex flex-wrap justify-between">
+      <div className="flex items-center justify-between">
         <h2>X.509 certificates</h2>
-        <div className="flex gap-2">
-          {isAdmin && certificates.length > 0 && (
-            <LinkCertificateButton
-              userId={userId}
-              userName={userName}
-              isAdmin={isAdmin}
-              variant="outline"
-            />
-          )}
-          {isMe && certificates.length > 0 && (
-            <LinkProxyButton userId={userId} userName={userName} />
-          )}
-        </div>
+        <LinkCertificatesPopover
+          userId={userId}
+          userName={userName}
+          browserCertificate={browserCertificate}
+          isAdmin={isAdmin}
+          canSelfLink={canSelfLink}
+          isMe={isMe}
+        />
       </div>
-      <CertificateList
-        isAdmin={isAdmin}
-        userId={userId}
-        userName={userName}
-        userFormattedName={userFormattedName}
-        certificates={certificates}
-      />
+      <div className="space-y-4 divide-y">
+        <CertificateList
+          isAdmin={isAdmin}
+          userId={userId}
+          userName={userName}
+          userFormattedName={userFormattedName}
+          certificates={certificates}
+        />
+        {canSelfLink && (
+          <BrowserCertificateView subjectDn={browserCertificate.subjectDn} />
+        )}
+      </div>
     </Panel>
   );
 }

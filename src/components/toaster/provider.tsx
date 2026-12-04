@@ -13,6 +13,8 @@ import {
   type ToastProps,
   type ToastTypes,
 } from "./toast";
+import { createPortal } from "react-dom";
+import { useDOMLoaded } from "@/utils/hooks";
 
 let nextToastId = 0;
 
@@ -29,6 +31,7 @@ export function ToasterProvider(props: Readonly<ToasterProviderProps>) {
   const { children } = props;
   const [toasts, setToasts] = useState<ToastProps[]>([]);
   const [closingIds, setClosingIds] = useState<Set<number>>(new Set());
+  const domLoaded = useDOMLoaded();
 
   const toast = useCallback(
     (options: { title: string; description?: string; type: ToastTypes }) => {
@@ -88,16 +91,29 @@ export function ToasterProvider(props: Readonly<ToasterProviderProps>) {
     [toast, success, warning, error, close]
   );
 
+  if (!domLoaded) {
+    return (
+      <ToasterContext.Provider value={contextValue}>
+        {children}
+      </ToasterContext.Provider>
+    );
+  }
+
   return (
     <ToasterContext.Provider value={contextValue}>
       {children}
-      <div className="fixed top-0 right-0 z-50 m-8 min-h-fit">
-        <div className="flex flex-col gap-2">
-          {toasts.map(t => {
-            return <Toast key={t.id} {...t} closing={closingIds.has(t.id)} />;
-          })}
-        </div>
-      </div>
+      {createPortal(
+        <div className="fixed top-0 right-0 z-50 m-8 min-h-fit">
+          <div className="flex flex-col gap-2">
+            {toasts.map(t => {
+              return (
+                <Toast key={t.id} {...t} closing={closingIds.has(t.id)} />
+              );
+            })}
+          </div>
+        </div>,
+        globalThis.document.body
+      )}
     </ToasterContext.Provider>
   );
 }

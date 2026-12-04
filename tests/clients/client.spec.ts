@@ -46,7 +46,20 @@ async function saveNewClient(page: Page) {
   await continueBtn.click();
   await page.getByRole("button", { name: "Save" }).click();
   await dismissToast(page, "Client created", "success");
+  await copyClientSecret(page);
   await continueBtn.click();
+}
+
+async function copyClientSecret(page: Page) {
+  await page
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"])
+    .catch(() => undefined);
+  const copyBtn = page.getByRole("button", { name: "Copy secret" });
+  await expect(copyBtn).toBeVisible();
+  await expect(copyBtn).toBeEnabled();
+  await copyBtn.click();
+  await dismissToast(page, "Copied to clipboard", "success");
 }
 
 async function deleteClient(page: Page) {

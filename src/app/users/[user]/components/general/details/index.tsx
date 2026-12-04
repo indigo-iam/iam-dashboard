@@ -31,6 +31,7 @@ type UserDetailsFormProps = {
   userIsActive: boolean;
   isMe: boolean;
   mfaEnabled: boolean;
+  isAdmin: boolean;
 };
 
 export function UserDetailsForm(props: Readonly<UserDetailsFormProps>) {
@@ -48,6 +49,7 @@ export function UserDetailsForm(props: Readonly<UserDetailsFormProps>) {
     userIsActive,
     isMe,
     mfaEnabled,
+    isAdmin,
   } = props;
 
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
@@ -56,7 +58,7 @@ export function UserDetailsForm(props: Readonly<UserDetailsFormProps>) {
     const givenName = formData.get("given-name") as string | null;
     const familyName = formData.get("family-name") as string | null;
     const middleName = formData.get("middle-name") as string | null;
-    const email = formData.get("email") as string | null;
+    const email = isAdmin ? (formData.get("email") as string | null) : null;
     const res = await editUser({
       givenName,
       familyName,
@@ -144,11 +146,12 @@ export function UserDetailsForm(props: Readonly<UserDetailsFormProps>) {
               type="email"
               name="email"
               defaultValue={userEmail}
+              disabled={!isAdmin}
               autoComplete="off"
             />
           </Field>
-          <Field className="flex justify-between">
-            <Button variant="outline" type="reset">
+          <Field className="flex justify-end">
+            <Button variant="underline" type="reset">
               Reset
             </Button>
             <Button variant="outline" type="submit">

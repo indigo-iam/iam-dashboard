@@ -115,7 +115,6 @@ export async function linkBrowserCertificate(): Promise<Notification> {
   const csrfCookie = cookieStore.get(CSRF_COOKIE)?.value;
   const headers: Record<string, string> = {
     cookie: `${SESSION_COOKIE}=${sessionCookie}; ${CSRF_COOKIE}=${csrfCookie};`,
-    "content-type": "application/x-www-form-urlencoded",
   };
 
   if (csrfCookie) {
@@ -125,7 +124,6 @@ export async function linkBrowserCertificate(): Promise<Notification> {
   const response = await fetch(`${IAM_API_URL}/iam/account-linking/X509`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ _csrf: csrfCookie }),
     redirect: "manual",
   });
   if (response.status === 302) {

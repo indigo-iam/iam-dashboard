@@ -109,6 +109,14 @@ export async function editUser(userData: {
     revalidatePath(userId ? `/users/${userId}` : "/users/me");
     return { type: "success", title: "Edits saved" };
   }
+  if (response.headers.get("content-type") === "application/json") {
+    const { detail } = await response.json();
+    return {
+      type: "error",
+      title: "Cannot save edits",
+      description: detail,
+    };
+  }
   return {
     type: "error",
     title: "Cannot save edits",

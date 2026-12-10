@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Button } from "@/components/buttons";
 import ConfirmModal from "@/components/confirm-modal";
 import { useToaster } from "@/components/toaster";
-import { signAUP } from "@/services/users";
+import { signAUPOnBehalfOfUser } from "@/services/aup";
 
 type SignInBehalfOfUserProps = {
   userId: string;
@@ -24,7 +24,7 @@ export function SignInBehalfOfUser(props: Readonly<SignInBehalfOfUserProps>) {
   const close = () => setShow(false);
 
   async function signAupInBehalfOfUser() {
-    const res = await signAUP(userId);
+    const res = await signAUPOnBehalfOfUser(userId);
     toast(res);
   }
 

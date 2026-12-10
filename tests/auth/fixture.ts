@@ -108,7 +108,7 @@ export const testWithClientCerts = baseTest.extend({
   },
 });
 
-async function checkClientAuthorization(page: Page) {
+export async function checkClientAuthorization(page: Page) {
   const title = "Approval Required for The INDIGO IAM dashboard";
   await expect(page.getByText(title)).toBeVisible();
   await page.getByLabel("prompt me again next time").check();

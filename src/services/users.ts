@@ -415,48 +415,6 @@ export async function changeUserStatus(
   };
 }
 
-export async function requestAUPSignature(
-  userId: string
-): Promise<Notification> {
-  const url = `${IAM_API_URL}/iam/aup/signature/${userId}`;
-  const response = await authFetch(url, {
-    method: "DELETE",
-  });
-  if (response.ok) {
-    revalidatePath(`/users/${userId}`);
-    return {
-      type: "success",
-      title: "Request AUP Signature sent",
-    };
-  }
-  const msg = await response.text();
-  return {
-    type: "error",
-    title: "Cannot send AUP signature request",
-    description: `Error ${response.status} ${msg}`,
-  };
-}
-
-export async function signAUP(userId: string): Promise<Notification> {
-  const url = `${IAM_API_URL}/iam/aup/signature`;
-  const body = JSON.stringify({ signatureTime: new Date().toISOString() });
-  const response = await authFetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body,
-  });
-  if (response.ok) {
-    revalidatePath(`/user/${userId}`);
-    return { type: "success", title: "AUP signed" };
-  }
-  const msg = await response.text();
-  return {
-    type: "error",
-    title: "Cannot sign AUP",
-    description: `Error ${response.status} ${msg}`,
-  };
-}
-
 export async function changePassword(
   userId: string,
   formData: FormData
@@ -467,7 +425,7 @@ export async function changePassword(
     body: formData,
   });
   if (response.ok) {
-    revalidatePath(`/user/${userId}`);
+    refresh();
     return { type: "success", title: "Password changed" };
   }
   const msg = await response.text();

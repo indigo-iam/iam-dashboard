@@ -89,7 +89,7 @@ export async function Aup(props: Readonly<AupProps>) {
         <Form>
           <Field>
             <Label>Expiration</Label>
-            <Input data-invalid={expired} disabled defaultValue={expiresAt} />
+            <Input data-invalid={expired} disabled value={expiresAt} />
           </Field>
         </Form>
         <div className="flex flex-wrap gap-2">

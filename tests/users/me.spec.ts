@@ -158,52 +158,49 @@ for (const user of [TEST_USER, ADMIN_USER]) {
 test.describe("admin can edit its own email in admin mode", () => {
   test.afterEach("tear down", teardown(ADMIN_USER));
 
-  test(
-    "edit email ",
-    async ({ page }) => {
-      await test.step("login", async () => {
-        await login(page, ADMIN_USER);
-      });
+  test("edit email ", async ({ page }) => {
+    await test.step("login", async () => {
+      await login(page, ADMIN_USER);
+    });
 
-      await test.step("enable admin mode", async () => {
-        await enableAdminMode(page);
-      });
+    await test.step("enable admin mode", async () => {
+      await enableAdminMode(page);
+    });
 
-      const saveButton = page.getByRole("button", { name: "Save changes" });
+    const saveButton = page.getByRole("button", { name: "Save changes" });
+    const email = page.getByLabel("Email");
+
+    await test.step("email field is enabled in admin mode", async () => {
+      await expect(saveButton).toBeEnabled();
+      await expect(email).toBeEnabled();
+      await expect(email).toHaveValue(ADMIN_USER.email);
+    });
+
+    await test.step("admin edits its own email", async () => {
+      await email.fill("albert.einstein@science.org");
+      await saveButton.click();
+      await dismissToast(page, "Edits saved", "success");
+      await expect(email).toHaveValue("albert.einstein@science.org");
+    });
+
+    await test.step("admin cannot edit 'Email' with an empty string", async () => {
+      await expect(saveButton).toBeEnabled();
       const email = page.getByLabel("Email");
+      await email.fill("");
+      await saveButton.click();
+      await page.goto("./users/me");
+      await expect(saveButton).toBeEnabled();
+      await expect(email).toHaveValue("albert.einstein@science.org");
+    });
 
-      await test.step("email field is enabled in admin mode", async () => {
-        await expect(saveButton).toBeEnabled();
-        await expect(email).toBeEnabled();
-        await expect(email).toHaveValue(ADMIN_USER.email);
-      });
-
-      await test.step("admin edits its own email", async () => {
-        await email.fill("albert.einstein@science.org");
-        await saveButton.click();
-        await dismissToast(page, "Edits saved", "success");
-        await expect(email).toHaveValue("albert.einstein@science.org");
-      });
-
-      await test.step("admin cannot edit 'Email' with an empty string", async () => {
-        await expect(saveButton).toBeEnabled();
-        const email = page.getByLabel("Email");
-        await email.fill("");
-        await saveButton.click();
-        await page.goto("./users/me");
-        await expect(saveButton).toBeEnabled();
-        await expect(email).toHaveValue("albert.einstein@science.org");
-      });
-
-      await test.step("admin cannot edit 'Email' with an invalid email", async () => {
-        await expect(saveButton).toBeEnabled();
-        const email = page.getByLabel("Email");
-        await email.fill("albert.einstein#science.org");
-        await saveButton.click();
-        await page.goto("./users/me");
-        await expect(saveButton).toBeEnabled();
-        await expect(email).toHaveValue("albert.einstein@science.org");
-      });
-    }
-  );
+    await test.step("admin cannot edit 'Email' with an invalid email", async () => {
+      await expect(saveButton).toBeEnabled();
+      const email = page.getByLabel("Email");
+      await email.fill("albert.einstein#science.org");
+      await saveButton.click();
+      await page.goto("./users/me");
+      await expect(saveButton).toBeEnabled();
+      await expect(email).toHaveValue("albert.einstein@science.org");
+    });
+  });
 });

@@ -6,6 +6,7 @@
 
 import { Button } from "@/components/buttons";
 import { Input } from "@/components/inputs";
+import { useToaster } from "@/components/toaster";
 import {
   ClipboardDocumentIcon,
   EyeIcon,
@@ -33,11 +34,14 @@ export function InputSecret(props: Readonly<InputSecretProps>) {
   const { value } = props;
   const [isVisible, setIsVisible] = useState(false);
   const toggleVisibility = () => setIsVisible(!isVisible);
+  const toast = useToaster();
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(value ?? "");
+      toast.success("Copied to clipboard");
     } catch (err) {
       console.error("Error during clipboard copy:", err);
+      toast.error("Failed to copy to clipboard", `${err}`);
     }
   };
 

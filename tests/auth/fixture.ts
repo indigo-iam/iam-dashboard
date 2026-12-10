@@ -52,6 +52,8 @@ export async function login(page: Page, userInfo: UserInfo) {
   await expect(page.getByLabel("First Name")).toHaveValue(firstName);
   await expect(page.getByLabel("Last Name")).toHaveValue(lastName);
   await expect(page.getByLabel("Email")).toHaveValue(email);
+  // Wait for hydration to complete
+  await expect(page.getByLabel("Open user menu")).toBeEnabled();
 }
 
 export async function logout(page: Page) {

@@ -158,8 +158,8 @@ for (const user of [TEST_USER, ADMIN_USER]) {
 test.describe("admin can edit its own email in admin mode", () => {
   test.afterEach("tear down", teardown(ADMIN_USER));
 
-  test.fail(
-    "edit email — known INDIGO IAM bug (an admin cannot PATCH its own SCIM profile); remove this annotation once the next INDIGO IAM release is out",
+  test(
+    "edit email ",
     async ({ page }) => {
       await test.step("login", async () => {
         await login(page, ADMIN_USER);

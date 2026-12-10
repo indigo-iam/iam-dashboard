@@ -19,6 +19,19 @@ export async function AttributesPanel(props: Readonly<AttributesPanelProps>) {
   const { userId, isAdmin, isMe } = props;
   const attributes = await fetchAttributes(userId);
   if (attributes.length === 0) {
+    if (!isAdmin) {
+      return (
+        <Panel>
+          <h2>Attributes</h2>
+          <div className="flex flex-col items-center">
+            <SquaresPlusIcon className="size-12 text-gray-400" />
+            <p className="p-2 text-sm">
+              Only an administrator can add an attribute to your profile.
+            </p>
+          </div>
+        </Panel>
+      );
+    }
     return (
       <Panel>
         <h2>Attributes</h2>

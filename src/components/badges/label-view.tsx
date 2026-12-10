@@ -23,6 +23,7 @@ export default function LabelView(props: Readonly<LabelProps>) {
       {onClick && (
         <Button
           type="button"
+          title="Delete attribute"
           onClick={onClick}
           variant="plain"
           className="cursor-pointer"

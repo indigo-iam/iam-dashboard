@@ -28,6 +28,19 @@ export async function LabelsPanel(props: Readonly<LabelsPanelProps>) {
   const { isAdmin, isMe, userId, userFormattedName } = props;
   const labels = (await fetchUserLabels(userId)) as Label[];
   if (labels.length === 0) {
+    if (!isAdmin) {
+      return (
+        <Panel>
+          <h2>Labels</h2>
+          <div className="flex flex-col items-center">
+            <SwatchIcon className="size-12 text-gray-400" />
+            <p className="p-2 text-sm">
+              Only an administrator can add a label to your profile.
+            </p>
+          </div>
+        </Panel>
+      );
+    }
     return (
       <Panel>
         <h2>Labels</h2>
@@ -45,7 +58,7 @@ export async function LabelsPanel(props: Readonly<LabelsPanelProps>) {
     <Panel>
       <div className="flex justify-between">
         <h2>Labels</h2>
-        {isAdmin && <AddLabelButton userId={userId} />}
+        {isAdmin && <AddLabelButton userId={userId} variant="outline" />}
       </div>
       <UnorderedList>
         {labels.map(label => (

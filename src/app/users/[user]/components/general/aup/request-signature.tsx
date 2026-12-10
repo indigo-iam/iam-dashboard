@@ -11,7 +11,7 @@ import ConfirmModal from "@/components/confirm-modal";
 import { Note } from "@/components/notices";
 import { useToaster } from "@/components/toaster";
 import { AUP } from "@/models/aup";
-import { requestAUPSignature, signAUP } from "@/services/users";
+import { requestAUPSignature, signAUP } from "@/services/aup";
 
 type RequestSignatureProps = {
   userId: string;
@@ -28,7 +28,7 @@ export function RequestSignature(props: Readonly<RequestSignatureProps>) {
   const { toast } = useToaster();
 
   const handleSignAUP = async () => {
-    const res = await signAUP(userId);
+    const res = await signAUP();
     toast(res);
   };
 

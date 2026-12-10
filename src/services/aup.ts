@@ -8,7 +8,7 @@ import { Notification } from "@/components/toaster";
 import { AUP, AUPCreate, AUPPatch } from "@/models/aup";
 import { settings } from "@/config";
 import { authFetch } from "@/utils/fetch";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 const { IAM_API_URL } = settings;
 const AUP_URL = `${IAM_API_URL}/iam/aup`;
@@ -101,4 +101,61 @@ export async function touchAUP(): Promise<Notification | undefined> {
       description: `Error ${response.status} ${msg}`,
     };
   }
+}
+
+export async function signAUP(): Promise<Notification> {
+  const response = await authFetch(`${IAM_API_URL}/iam/aup/signature`, {
+    method: "POST",
+  });
+  if (response.ok) {
+    refresh();
+    return { type: "success", title: "AUP signed" };
+  }
+  const msg = await response.text();
+  return {
+    type: "error",
+    title: "Cannot sign AUP",
+    description: `Error ${response.status} ${msg}`,
+  };
+}
+
+export async function signAUPOnBehalfOfUser(
+  userId: string
+): Promise<Notification> {
+  const response = await authFetch(
+    `${IAM_API_URL}/iam/aup/signature/${userId}`,
+    { method: "PATCH" }
+  );
+  if (response.ok) {
+    refresh();
+    return { type: "success", title: "AUP signed" };
+  }
+  const msg = await response.text();
+  return {
+    type: "error",
+    title: "Cannot sign AUP",
+    description: `Error ${response.status} ${msg}`,
+  };
+}
+
+export async function requestAUPSignature(
+  userId: string
+): Promise<Notification> {
+  const url = `${IAM_API_URL}/iam/aup/signature/${userId}`;
+  const response = await authFetch(url, {
+    method: "DELETE",
+  });
+  if (response.ok) {
+    revalidatePath(`/users/${userId}`);
+    return {
+      type: "success",
+      title: "Request AUP Signature sent",
+    };
+  }
+  const msg = await response.text();
+  return {
+    type: "error",
+    title: "Cannot send AUP signature request",
+    description: `Error ${response.status} ${msg}`,
+  };
 }

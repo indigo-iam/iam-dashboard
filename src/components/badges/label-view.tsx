@@ -16,7 +16,7 @@ type LabelProps = {
 export default function LabelView(props: Readonly<LabelProps>) {
   const { name, value, onClick } = props;
   return (
-    <div className="flex items-center gap-1 rounded-full bg-sky-500 px-2 py-0.5 text-sm text-white dark:bg-sky-800/30 dark:text-sky-400/80">
+    <div className="flex max-w-fit items-center gap-1 rounded-full border bg-gray-100 px-2 py-0.5 text-xs dark:bg-sky-800/30 dark:text-sky-400/80">
       <span className="flex items-center gap-1">
         <b>{name}</b> {value}
       </span>

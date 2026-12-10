@@ -26,11 +26,13 @@ export function TabGroup(props: Readonly<TabGroupProps>) {
   const { onChangePage, children } = props;
   const [state, dispatch] = useReducer(reducer, initialTabGroupState);
   const registerPanel = useCallback(
-    (panel: RefPanel) => dispatch({ type: "REGISTER_PANEL", panel }),
+    (panel: RefPanel, index: number) =>
+      dispatch({ type: "REGISTER_PANEL", panel, index }),
     []
   );
   const unregisterPanel = useCallback(
-    (panel: RefPanel) => dispatch({ type: "UNREGISTER_PANEL", panel }),
+    (panel: RefPanel, index: number) =>
+      dispatch({ type: "UNREGISTER_PANEL", panel, index }),
     []
   );
   const selectTab = useCallback(

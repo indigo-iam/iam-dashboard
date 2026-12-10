@@ -42,7 +42,7 @@ export function reducer(
         return state;
       }
       const panels = [...state.panels];
-      delete panels[action.index];
+      panels.splice(action.index, 1);
       return {
         ...state,
         panels,

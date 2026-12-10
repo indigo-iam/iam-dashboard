@@ -20,7 +20,8 @@ export function Tab(props: Readonly<TabProps>) {
   const actions = useTabActions();
   const index = useTabIndex();
   const selected = selectedIndex === index;
-  const tabPanelId = panels[selectedIndex]?.current?.id;
+  // each tab controls the panel with the same index
+  const tabPanelId = panels[index]?.current?.id;
 
   function select() {
     actions.selectTab(index || 0);

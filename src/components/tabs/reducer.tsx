@@ -6,12 +6,12 @@ import { RefPanel } from "./context";
 
 type TabGroupState = {
   selectedIndex: number;
-  panels: RefPanel[];
+  panels: (RefPanel | undefined)[];
 };
 
 type TabAction =
-  | { type: "REGISTER_PANEL"; panel: RefPanel }
-  | { type: "UNREGISTER_PANEL"; panel: RefPanel }
+  | { type: "REGISTER_PANEL"; panel: RefPanel; index: number }
+  | { type: "UNREGISTER_PANEL"; panel: RefPanel; index: number }
   | { type: "SELECT_TAB"; index: number }
   | { type: "PREV_TAB" }
   | { type: "NEXT_TAB" };
@@ -27,20 +27,25 @@ export function reducer(
 ): TabGroupState {
   switch (action.type) {
     case "REGISTER_PANEL": {
-      if (state.panels.includes(action.panel)) {
+      if (state.panels[action.index] === action.panel) {
         return state;
       }
       const panels = [...state.panels];
-      panels.push(action.panel);
+      panels[action.index] = action.panel;
       return {
         ...state,
         panels,
       };
     }
     case "UNREGISTER_PANEL": {
+      if (state.panels[action.index] !== action.panel) {
+        return state;
+      }
+      const panels = [...state.panels];
+      delete panels[action.index];
       return {
         ...state,
-        panels: state.panels.filter(p => p != action.panel),
+        panels,
       };
     }
     case "SELECT_TAB":

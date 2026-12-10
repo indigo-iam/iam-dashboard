@@ -33,14 +33,14 @@ export function TabPanel(props: Readonly<TabPanelProps>) {
   useEffect(() => {
     const panel = panelRef.current;
     if (panel !== null) {
-      actions.registerPanel(panelRef);
+      actions.registerPanel(panelRef, tabIndex);
     }
     return () => {
       if (panel !== null) {
-        actions.unregisterPanel(panelRef);
+        actions.unregisterPanel(panelRef, tabIndex);
       }
     };
-  }, [actions, panelRef]);
+  }, [actions, panelRef, tabIndex]);
 
   return (
     <Panel

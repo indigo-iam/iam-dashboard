@@ -10,7 +10,10 @@ export type RefPanel = RefObject<HTMLElement | null>;
 export type RefTab = RefObject<HTMLElement | null>;
 
 export type TabDataContextProps = {
-  panels: RefPanel[];
+  // indexed by tab index: `false` children (e.g. `{!isMe && <Tab/>}`) leave
+  // holes in the array so that panels[index] always matches the tab at the
+  // same index
+  panels: (RefPanel | undefined)[];
   selectedIndex: number;
 };
 
@@ -25,8 +28,8 @@ export function useTabData() {
 }
 
 type TabActionsContextProps = {
-  registerPanel: (_: RefPanel) => void;
-  unregisterPanel: (_: RefPanel) => void;
+  registerPanel: (_: RefPanel, index: number) => void;
+  unregisterPanel: (_: RefPanel, index: number) => void;
   selectTab: (_: number) => void;
   previousTab: () => void;
   nextTab: () => void;

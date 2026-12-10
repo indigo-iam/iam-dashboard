@@ -7,16 +7,14 @@
 import { useEffect, useRef } from "react";
 
 export function SignInButton() {
-  const loadingRef = useRef(false);
+  const submittedRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
-    if (!loadingRef.current) {
-      document.getElementById("signin-button")?.click();
-      loadingRef.current = false;
+    if (submittedRef.current) {
+      return;
     }
-    return () => {
-      loadingRef.current = false;
-    };
-  });
+    submittedRef.current = true;
+    buttonRef.current?.click();
+  }, []);
   return <button id="signin-button" ref={buttonRef} type="submit" hidden />;
 }

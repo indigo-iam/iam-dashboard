@@ -24,14 +24,12 @@ function SSHKeyView(props: Readonly<SSHKeyViewProps>) {
   return (
     <ListItem>
       <div className="my-auto flex grow flex-col gap-1 truncate">
-        <p className="text-lg text-gray-950 dark:text-gray-100">
-          {sshKey.display}
-        </p>
-        <p className="text-gray truncate text-sm" title={sshKey.fingerprint}>
+        <p className="text-gray-950 dark:text-gray-100">{sshKey.display}</p>
+        <p className="text-gray truncate text-xs" title={sshKey.fingerprint}>
           {sshKey.fingerprint}
         </p>
       </div>
-      <div className="my-auto hidden px-2 text-sm font-light sm:flex">
+      <div className="my-auto hidden px-2 text-xs font-light sm:flex">
         Created {createdAt}
       </div>
       <SSHKeysOptions userId={userId} sshKey={sshKey} />

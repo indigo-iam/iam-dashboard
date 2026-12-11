@@ -34,7 +34,7 @@ export default function DeleteSSHKeyModal(
       show={show}
       onClose={onClose}
       confirmButtonText="Delete"
-      title="Delete SSH Key"
+      title="Delete SSH Key?"
       onConfirm={handleConfirm}
       danger
     >

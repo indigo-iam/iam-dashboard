@@ -255,15 +255,6 @@ testAdmin("admin can edit another user's email", async ({ signedUpPage }) => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Attributes and labels
-//
-// Only an admin (in admin mode) can add/remove attributes and labels, both on
-// its own page and on other users' pages. These tests share the attributes and
-// labels living in the IAM server-side state, so they clean up after themselves
-// (and remove leftovers of previous failed runs up front).
-// ---------------------------------------------------------------------------
-
 async function gotoAttributesAndLabelsTab(page: Page) {
   await changeTabPanel(page, "ATTRIBUTES AND LABELS");
   await expect(

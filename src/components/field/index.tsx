@@ -18,14 +18,14 @@ type FieldProps = {
 };
 
 export function Field(props: Readonly<FieldProps>) {
-  const { className, children, role } = props;
+  const { children, role } = props;
   const fallbackInputId = useId();
   const inputId = props.id || fallbackInputId;
   const labelId = useId();
   const descriptionId = useId();
-
+  const className = props.className ? `${props.className} group` : "group";
   return (
-    <div className={className + " group"} role={role}>
+    <div className={className} role={role}>
       <FieldContext value={{ inputId }}>
         <LabelContext value={{ labelledBy: labelId }}>
           <DescriptionContext value={{ describedBy: descriptionId }}>

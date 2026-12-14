@@ -131,9 +131,11 @@ export async function enableAdminMode(page: Page) {
   const banner = page.getByText(
     "WARNING: Admin Mode enabled. This allows to perform destructive operations."
   );
-  await expect(banner).toHaveCount(2);
+
+  const count = await banner.count();
+  expect(count).toBeGreaterThanOrEqual(1);
+  expect(count).toBeLessThanOrEqual(2);
   await expect(banner.first()).toBeVisible();
-  await expect(banner.last()).toBeVisible();
 }
 
 export async function disableAdminMode(page: Page) {

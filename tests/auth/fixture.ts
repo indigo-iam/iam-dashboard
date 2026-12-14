@@ -128,7 +128,12 @@ async function setMode(page: Page, mode: "Admin mode" | "User mode") {
 
 export async function enableAdminMode(page: Page) {
   await setMode(page, "Admin mode");
-  await expect(page.getByTestId("admin-mode-label")).toBeVisible();
+  const banner = page.getByText(
+    "WARNING: Admin Mode enabled. This allows to perform destructive operations."
+  );
+  await expect(banner).toHaveCount(2);
+  await expect(banner.first()).toBeVisible();
+  await expect(banner.last()).toBeVisible();
 }
 
 export async function disableAdminMode(page: Page) {

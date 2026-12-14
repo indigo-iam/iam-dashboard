@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { AdminModeBanner } from "@/components/banners";
 import { ToggleDrawerButton } from "@/components/drawer/toggle-drawer-button";
 import { Gravatar } from "@/components/gravatar";
 import Notifications from "@/components/notifications";
@@ -23,7 +23,7 @@ export async function Header(props: Readonly<HeaderProps>) {
   const email = user.emails?.[0]?.value;
   const avatar = <Gravatar email={email} />;
   return (
-    <header className="dark:bg-sky-980 fixed inset-0 top-0 z-10 h-14 bg-sky-900">
+    <header className="dark:bg-sky-980 sticky top-0 z-10 min-h-14 bg-sky-900">
       <ProgressBar />
       <div className="flex justify-between px-4 py-2 text-white md:px-8">
         <div className="flex min-w-0 items-center gap-2">
@@ -33,19 +33,7 @@ export async function Header(props: Readonly<HeaderProps>) {
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          {hasRoleAdmin && isAdmin && (
-            <div className="flex flex-row items-center gap-2">
-              <p
-                className="flex items-center gap-1 rounded bg-orange-50 px-2 py-1 text-xs text-orange-400 dark:bg-orange-400 dark:text-orange-50"
-                data-testid="admin-mode-label"
-              >
-                <ExclamationTriangleIcon className="size-4" />
-                <span className="hidden md:inline-block">admin mode</span>
-                <span className="inline-block md:hidden">admin</span>
-              </p>
-              <Notifications />
-            </div>
-          )}
+          {isAdmin && <Notifications />}
           <UserPopover
             hasRoleAdmin={hasRoleAdmin}
             isAdmin={isAdmin}
@@ -54,6 +42,7 @@ export async function Header(props: Readonly<HeaderProps>) {
           />
         </div>
       </div>
+      {isAdmin && <AdminModeBanner />}
     </header>
   );
 }

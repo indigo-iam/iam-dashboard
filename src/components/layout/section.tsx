@@ -5,5 +5,5 @@
 type SectionProps = React.HTMLAttributes<HTMLElement>;
 
 export function Section(props: Readonly<SectionProps>) {
-  return <section {...props} />;
+  return <section className="h-full w-full overflow-y-auto" {...props} />;
 }

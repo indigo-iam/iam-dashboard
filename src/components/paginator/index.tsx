@@ -76,8 +76,9 @@ export default function Paginator(props: Readonly<PaginatorProps>) {
       overrides.onCountChange(count);
       return;
     }
-    router.push(createPageURL(1, count));
-    startProgressBar();
+    const url = createPageURL(1, count);
+    startProgressBar(url);
+    router.push(url);
   }
 
   function goFirst() {
@@ -85,8 +86,9 @@ export default function Paginator(props: Readonly<PaginatorProps>) {
       overrides?.onFirst();
       return;
     }
-    startProgressBar();
-    router.push(createPageURL(1));
+    const url = createPageURL(1);
+    startProgressBar(url);
+    router.push(url);
   }
 
   function goPrevious() {
@@ -94,8 +96,9 @@ export default function Paginator(props: Readonly<PaginatorProps>) {
       overrides.onPrevious();
       return;
     }
-    startProgressBar();
-    router.push(createPageURL(currentPage - 1));
+    const url = createPageURL(currentPage - 1);
+    startProgressBar(url);
+    router.push(url);
   }
 
   function goNext() {
@@ -103,8 +106,9 @@ export default function Paginator(props: Readonly<PaginatorProps>) {
       overrides.onNext();
       return;
     }
-    startProgressBar();
-    router.push(createPageURL(currentPage + 1));
+    const url = createPageURL(currentPage + 1);
+    startProgressBar(url);
+    router.push(url);
   }
 
   function goLast() {
@@ -112,8 +116,9 @@ export default function Paginator(props: Readonly<PaginatorProps>) {
       overrides.onLast();
       return;
     }
-    startProgressBar();
-    router.push(createPageURL(numberOfPages));
+    const url = createPageURL(numberOfPages);
+    startProgressBar(url);
+    router.push(url);
   }
 
   return (

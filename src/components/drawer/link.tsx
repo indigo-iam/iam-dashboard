@@ -44,7 +44,7 @@ export function Link(props: Readonly<LinkProps>) {
 
   function handleClick() {
     toggleDrawer();
-    startProgressBar();
+    startProgressBar(href);
   }
 
   return (

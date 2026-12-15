@@ -22,7 +22,7 @@ type ProgressBarProviderProps = {
 export function ProgressBarProvider(props: Readonly<ProgressBarProviderProps>) {
   const { children } = props;
   const [progress, setProgress] = useState(0);
-  const [isProgressBarHidden, setIsProgressBarHidden] = useState(false);
+  const [isProgressBarHidden, setIsProgressBarHidden] = useState(true);
   const pathname = usePathname();
   const searchParams = useSearchParams().toString();
   const progressRef = useRef(0);
@@ -42,7 +42,25 @@ export function ProgressBarProvider(props: Readonly<ProgressBarProviderProps>) {
     }
   }
 
-  function startProgressBar() {
+  function isSameNavigation(target: string) {
+    const url = new URL(target, window.location.origin);
+    if (url.pathname !== pathname) {
+      return false;
+    }
+    const toSortedParams = (params: URLSearchParams) =>
+      [...params].map(([key, value]) => `${key}=${value}`).sort();
+    const targetParams = toSortedParams(url.searchParams);
+    const currentParams = toSortedParams(new URLSearchParams(searchParams));
+    return (
+      targetParams.length === currentParams.length &&
+      targetParams.every((param, i) => param === currentParams[i])
+    );
+  }
+
+  function startProgressBar(target?: string) {
+    if (target !== undefined && isSameNavigation(target)) {
+      return;
+    }
     progressRef.current = 0;
     timerRef.current = setInterval(trickle, TRICKLE_DURATION);
     setIsProgressBarHidden(false);
@@ -76,6 +94,10 @@ export function ProgressBarProvider(props: Readonly<ProgressBarProviderProps>) {
   }
 
   useEffect(() => {
+    if (prevPath.current === "") {
+      prevPath.current = path;
+      return;
+    }
     if (prevPath.current === path) {
       return;
     }

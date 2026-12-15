@@ -19,6 +19,20 @@ export default function Link(props: Readonly<LinkProps>) {
   const { startProgressBar } = useProgressBar();
   const { href, className, variant, title, children, ...others } = props;
   const outerClassName = className ? ` ${className}` : "";
+
+  function handleClick(event: React.MouseEvent) {
+    // Do not show progressBar while opening link in a new tab
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    startProgressBar(href);
+  }
+
   return (
     <NextLink
       href={href}
@@ -29,7 +43,7 @@ export default function Link(props: Readonly<LinkProps>) {
             " max-w-fit text-base font-semibold text-gray-950 decoration-1 underline-offset-3 hover:text-blue-600 hover:underline dark:text-gray-100"
       }
       title={title}
-      onClick={startProgressBar}
+      onClick={handleClick}
       {...others}
     >
       {children}

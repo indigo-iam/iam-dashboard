@@ -36,7 +36,7 @@ function Links(props: Readonly<LinksProps>) {
   const { hasRoleAdmin, isAdmin } = props;
   if (hasRoleAdmin && isAdmin) {
     return (
-      <div className="grow space-y-1">
+      <div className="grow">
         <Link title="Home" href="/users/me">
           <HomeIcon className="size-5" />
         </Link>
@@ -67,7 +67,7 @@ function Links(props: Readonly<LinksProps>) {
     );
   } else {
     return (
-      <div className="grow space-y-1">
+      <div className="grow">
         <Link title="Home" href="/users/me">
           <HomeIcon className="size-5" />
         </Link>

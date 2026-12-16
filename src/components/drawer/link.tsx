@@ -51,7 +51,7 @@ export function Link(props: Readonly<LinkProps>) {
     <NextLink
       href={href}
       onClick={handleClick}
-      className="md:disabled flex w-full items-center gap-1 rounded-lg p-2 text-base text-white/95 transition ease-in-out hover:bg-white/10 data-[selected=true]:bg-white/10"
+      className="md:disabled flex w-full items-center gap-1 rounded-lg px-2 py-1.5 text-base text-white/95 transition ease-in-out hover:bg-white/10 data-[selected=true]:bg-white/10"
       data-selected={selected ? "true" : "false"}
       title={title}
     >

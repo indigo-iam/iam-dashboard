@@ -4,8 +4,8 @@
 
 export function AdminModeBanner() {
   return (
-    <div className="flex items-center justify-center bg-red-600 px-2">
-      <p className="content-center text-center text-sm text-white">
+    <div className="flex items-center justify-center bg-red-700 px-2">
+      <p className="content-center text-center text-xs text-white">
         WARNING: Admin Mode enabled. This allows to perform destructive
         operations.
       </p>

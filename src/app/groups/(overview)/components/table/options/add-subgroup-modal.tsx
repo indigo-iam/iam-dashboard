@@ -56,6 +56,7 @@ export default function AddSubgroupModal(
               title="Name"
               type="text"
               name="name"
+              prefix={rootGroupName + "/"}
               placeholder="Insert group name..."
               autoComplete="off"
               required

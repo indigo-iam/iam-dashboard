@@ -55,6 +55,7 @@ export function InputSearch(props: Readonly<InputSearchProps>) {
         onKeyUp={() => delayedSearch()}
         placeholder="Type to search..."
         value={value}
+        variant="plain"
         className="text-sm outline-hidden placeholder:text-gray-400 dark:text-white"
         onChange={e => setValue(e.currentTarget.value)}
         {...others}

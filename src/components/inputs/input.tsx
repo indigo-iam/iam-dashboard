@@ -17,7 +17,7 @@ export type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export function Input(props: Readonly<InputProps>) {
-  const { variant, ...others } = props;
+  const { variant, prefix, ...others } = props;
   const labelledBy = useLabelledBy();
   const describedBy = useDescribedBy();
   const { inputId } = useField();
@@ -42,20 +42,30 @@ export function Input(props: Readonly<InputProps>) {
   }
 
   return (
-    <input
+    <div
       className={
         variant === "plain"
           ? props.className
-          : `data-invalid:text-danger data-invalid:border-danger w-full rounded bg-neutral-100 px-2 py-1 text-sm text-gray-600 placeholder:text-gray-400 valid:border-none invalid:border disabled:text-gray-500 dark:bg-white/10 dark:text-white dark:disabled:text-gray-400 ${props.className ?? ""}`
+          : `data-invalid:text-danger data-invalid:border-danger flex w-full gap-2 rounded bg-neutral-100 text-sm text-gray-600 placeholder:text-gray-400 valid:border-none invalid:border disabled:text-gray-500 dark:bg-white/10 dark:text-white dark:disabled:text-gray-400 ${props.className ?? ""} ${!prefix && "px-2 py-1"}`
       }
-      {...others}
-      id={id}
-      ref={innerRef}
-      onBlur={handleBlur}
-      onChange={handleChange}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      data-invalid={invalid || null}
-    />
+      hidden={others.hidden}
+    >
+      {prefix && !others?.hidden && (
+        <span className="rounded bg-gray-200 px-2 text-sm text-gray-500 not-visited:py-1 dark:bg-gray-500 dark:text-gray-200">
+          {prefix}{" "}
+        </span>
+      )}
+      <input
+        className="grow"
+        {...others}
+        id={id}
+        ref={innerRef}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        data-invalid={invalid || null}
+      />
+    </div>
   );
 }

@@ -43,8 +43,9 @@ export function LinkedAccounts(props: Readonly<LinkedAccountsProps>) {
         oidcIds={oidcIds}
         userFormattedName={userFormattedName}
         isAdmin={isAdmin}
+        isMe={isMe}
       />
-      <SamlAccounts userId={userId} samlIds={samlIds} />
+      <SamlAccounts userId={userId} samlIds={samlIds} isMe={isMe} />
       <Certificates
         isMe={isMe}
         userId={userId}

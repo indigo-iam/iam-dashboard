@@ -34,10 +34,11 @@ function SamlIdView(props: Readonly<SamlIdViewProps>) {
 type SamlAccountsProps = {
   userId: string;
   samlIds: SamlId[];
+  isMe: boolean;
 };
 
 export function SamlAccounts(props: Readonly<SamlAccountsProps>) {
-  const { userId, samlIds } = props;
+  const { userId, samlIds, isMe } = props;
   if (samlIds.length === 0) {
     return (
       <Panel>
@@ -45,7 +46,7 @@ export function SamlAccounts(props: Readonly<SamlAccountsProps>) {
         <div>
           <BuildingLibraryIcon className="mx-auto size-12 text-gray-400" />
           <p className="p-2 text-center text-sm">
-            There is no external account linked to your profile.
+            {`There is no external account linked to ${isMe ? "your" : "this"} profile.`}
           </p>
         </div>
       </Panel>

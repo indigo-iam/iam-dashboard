@@ -33,10 +33,11 @@ type OidcAccountsProps = {
   userFormattedName: string;
   oidcIds: OidcId[];
   isAdmin: boolean;
+  isMe: boolean;
 };
 
 export function OidcAccounts(props: Readonly<OidcAccountsProps>) {
-  const { userId, oidcIds } = props;
+  const { userId, oidcIds, isMe } = props;
   if (oidcIds.length === 0) {
     return (
       <Panel>
@@ -44,7 +45,7 @@ export function OidcAccounts(props: Readonly<OidcAccountsProps>) {
         <div>
           <GlobeAltIcon className="mx-auto size-12 text-gray-400" />
           <p className="p-2 text-center text-sm">
-            There is no external account linked to your profile.
+            {`There is no external account linked to ${isMe ? "your" : "this"} profile.`}
           </p>
         </div>
       </Panel>

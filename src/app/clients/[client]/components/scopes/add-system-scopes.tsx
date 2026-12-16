@@ -70,8 +70,8 @@ function AddScopeModal(props: Readonly<AddScopeModalProps>) {
   return (
     <Modal show={show} onClose={onClose}>
       <ModalHeader>Add system scopes</ModalHeader>
-      <Form onSubmit={submit}>
-        <ModalBody className="p-0">
+      <Form onSubmit={submit} className="space-y-4">
+        <ModalBody className="max-h-96 overflow-y-scroll p-0">
           <ul>
             {availableScopes.map(s => (
               <ScopeCheckbox

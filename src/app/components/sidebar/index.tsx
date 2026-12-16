@@ -36,7 +36,7 @@ function Links(props: Readonly<LinksProps>) {
   const { hasRoleAdmin, isAdmin } = props;
   if (hasRoleAdmin && isAdmin) {
     return (
-      <div className="grow">
+      <div className="grow space-y-1">
         <Link title="Home" href="/users/me">
           <HomeIcon className="size-5" />
         </Link>
@@ -67,7 +67,7 @@ function Links(props: Readonly<LinksProps>) {
     );
   } else {
     return (
-      <div className="grow">
+      <div className="grow space-y-1">
         <Link title="Home" href="/users/me">
           <HomeIcon className="size-5" />
         </Link>
@@ -93,7 +93,7 @@ export async function Sidebar(props: Readonly<SidebarProps>) {
   return (
     <Drawer>
       <div className="flex h-full flex-col">
-        <nav className="flex grow flex-col overflow-y-auto px-6 py-8">
+        <nav className="mt-14 flex grow flex-col overflow-y-auto px-6 py-3">
           <Links hasRoleAdmin={hasRoleAdmin} isAdmin={isAdmin} />
           <div className="space-y-1">
             {IAM_DASHBOARD_POLICY_URL && (

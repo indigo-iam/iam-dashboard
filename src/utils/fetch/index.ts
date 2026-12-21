@@ -49,7 +49,7 @@ export const getItem: GetItem = async (endpoint: string | URL) => {
     } else if (status === 401) {
       // handle aup expired during active session
       await signOut();
-      console.warn(error);
+      logger.warn(error);
       redirect("/signin");
     } else {
       throw new Error(

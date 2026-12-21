@@ -4,6 +4,7 @@
 
 import { isBuilding, settings } from "@/config";
 import type { User as IamUser } from "@/models/scim";
+import { logger } from "@/utils/logger";
 import { betterAuth } from "better-auth";
 import type { BetterAuthOptions, OAuth2Tokens } from "better-auth";
 import { genericOAuth } from "better-auth/plugins";
@@ -122,7 +123,7 @@ const indigoIam = () =>
 
           // 2. Check if the users received admin scopes
           if (data.scope?.includes("iam:admin")) {
-            console.debug(
+            logger.debug(
               "Logged as admin, refreshing token with down scopes."
             );
             // 3. Refresh the token with lower scopes
@@ -334,12 +335,12 @@ export async function getAccessToken() {
 export async function updateAccessToken(newScope: string) {
   const session = await getSession();
   if (!session) {
-    console.error("Cannot update tokens: session not found");
+    logger.error("Cannot update tokens: session not found");
   }
 
   const refreshToken = session?.session.refreshToken;
   if (!refreshToken) {
-    console.error("Cannot update tokens: refresh token not found");
+    logger.error("Cannot update tokens: refresh token not found");
     return;
   }
 
@@ -353,10 +354,10 @@ export async function updateAccessToken(newScope: string) {
       refreshTokenExpiresAt: tokens.refreshTokenExpiresAt,
       scope: tokens.scopes?.join(" "),
     });
-    console.debug(`Tokens updated successfully with scope: '${newScope}'`);
+    logger.debug(`Tokens updated successfully with scope: '${newScope}'`);
     return tokens.accessToken;
   } catch (e) {
-    console.error("Failed to refresh access token:", e);
+    logger.error(`Failed to refresh access token: ${e}`);
     return null;
   }
 }

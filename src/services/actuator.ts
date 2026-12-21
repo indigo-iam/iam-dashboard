@@ -6,6 +6,7 @@
 
 import { settings } from "@/config";
 import { authFetch } from "@/utils/fetch";
+import { logger } from "@/utils/logger";
 
 const { IAM_API_URL } = settings;
 
@@ -17,9 +18,9 @@ export async function getLoginServiceVersion(): Promise<string> {
     if (payload.build?.version) {
       return payload.build.version;
     }
-    console.warn("Cannot find 'version' from '/actuator/info'");
+    logger.warn("Cannot find 'version' from '/actuator/info'");
   } else {
-    console.error(
+    logger.error(
       `failed to fetch '/actuator/info' with status ${response.status}`
     );
   }

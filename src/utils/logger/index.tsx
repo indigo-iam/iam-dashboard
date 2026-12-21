@@ -2,7 +2,9 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import { isProduction } from "@/config";
+// Imported first: throws if this module is evaluated in the browser.
+import "./guard";
+import { settings } from "@/config";
 
 enum LogLevel {
   debug,
@@ -11,29 +13,65 @@ enum LogLevel {
   error,
 }
 
-const logLevel = isProduction ? LogLevel.error : LogLevel.debug;
+function logLevelToString(level: LogLevel) {
+  switch (level) {
+    case LogLevel.debug:
+      return "debug";
+    case LogLevel.info:
+      return "info";
+    case LogLevel.warn:
+      return "warn";
+    case LogLevel.error:
+      return "error";
+  }
+}
 
-function debug(message?: unknown, ...optionalParams: unknown[]) {
+function stringToLogLevel(level: string) {
+  switch (level) {
+    case "debug":
+      return LogLevel.debug;
+    case "info":
+      return LogLevel.info;
+    case "warn":
+      return LogLevel.warn;
+    case "error":
+      return LogLevel.error;
+    default:
+      return LogLevel.info;
+  }
+}
+
+const logLevel: LogLevel = stringToLogLevel(settings.IAM_DASHBOARD_LOG_LEVEL);
+
+function timestamp() {
+  return new Date().toISOString();
+}
+
+function format(level: LogLevel, message: string) {
+  return `${timestamp()} ${logLevelToString(level).toUpperCase()} ${message}`;
+}
+
+function debug(message: string) {
   if (logLevel <= LogLevel.debug) {
-    console.debug("DEBUG -", message, ...optionalParams);
+    console.debug(format(LogLevel.debug, message));
   }
 }
 
-function info(message?: unknown, ...optionalParams: unknown[]) {
+function info(message: string) {
   if (logLevel <= LogLevel.info) {
-    console.log("INFO  -", message, ...optionalParams);
+    console.log(format(LogLevel.info, message));
   }
 }
 
-function warn(message?: unknown, ...optionalParams: unknown[]) {
+function warn(message: string) {
   if (logLevel <= LogLevel.warn) {
-    console.log("WARN  - ", message, ...optionalParams);
+    console.warn(format(LogLevel.warn, message));
   }
 }
 
-function error(message?: unknown, ...optionalParams: unknown[]) {
+function error(message: string) {
   if (logLevel <= LogLevel.error) {
-    console.log("ERROR - ", message, ...optionalParams);
+    console.error(format(LogLevel.error, message));
   }
 }
 

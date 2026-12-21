@@ -214,6 +214,7 @@ export const authConfig = (db: Database.Database) => {
                 sessionData.userId
               );
             const {
+              accountId,
               accessToken,
               refreshToken,
               accessTokenExpiresAt,
@@ -236,7 +237,7 @@ export const authConfig = (db: Database.Database) => {
 
             const hasRoleAdmin = await fetchRoleAdmin(accessToken);
             logger.info(
-              `User ${formatUser({ ...user, sub: user.id })} logged in`
+              `User ${formatUser({ ...user, sub: accountId })} logged in`
             );
             return {
               data: {
@@ -404,5 +405,5 @@ export async function signOut() {
 }
 
 function formatUser(user: User | undefined) {
-  return `'${user?.name}' ('email: ${user?.email}', sub: '${user?.id}')`;
+  return `'${user?.name}', email: '${user?.email}', sub: '${user?.sub}'`;
 }

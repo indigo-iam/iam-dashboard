@@ -70,7 +70,6 @@ async function setupAuthDb() {
       const msg = e instanceof Error ? e.message : e;
       logger.error(`Failed to run database migrations, exit! error: ${msg}`);
     }
-    logger.info("Done.");
   } else {
     // it should be logged only for not in memory databases
     logger.info("Database already initialized, nothing to do.");
@@ -81,4 +80,5 @@ async function setupAuthDb() {
 export async function register() {
   await setupAuthDb();
   setupOtel();
+  logger.info("Application is ready");
 }

@@ -108,6 +108,27 @@ function loadScopePoliciesMode(): "readonly" | "readwrite" | undefined {
   return value;
 }
 
+export type LogLevel = "debug" | "info" | "warn" | "error";
+
+function loadLogLevel(): LogLevel {
+  const key = "IAM_DASHBOARD_LOG_LEVEL";
+  const value = process.env[key];
+
+  const supportedLevels: LogLevel[] = ["debug", "info", "warn", "error"];
+  for (const level of supportedLevels) {
+    if (value === level) {
+      return level;
+    }
+  }
+  if (value !== undefined) {
+    // raw console.warn instead of logger: to avoid circular import
+    console.warn(
+      `value '${value}' not supported for variable '${key}': supported values are 'debug', 'info', 'warn', 'error'. Falling back to 'info'.`
+    );
+  }
+  return "info";
+}
+
 export const settings = {
   IAM_API_URL: loadApiUrl(),
   IAM_DASHBOARD_APP_VERSION: loadAppVersion(),
@@ -123,4 +144,5 @@ export const settings = {
   IAM_DASHBOARD_POLICY_URL: loadPolicyUrl(),
   IAM_DASHBOARD_SUPPORT_URL: loadSupportUrl(),
   IAM_DASHBOARD_SCOPE_POLICY_MODE: loadScopePoliciesMode(),
+  IAM_DASHBOARD_LOG_LEVEL: loadLogLevel(),
 };

@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { authFetch, getItem } from "@/utils/fetch";
 import { ScopePolicy, ScopePolicyRequest } from "@/models/scope-policies";
 import { settings } from "@/config";
+import { logger } from "@/utils/logger";
 import { Notification } from "@/components/toaster";
 
 const { IAM_API_URL } = settings;
@@ -63,8 +64,8 @@ export async function updateScopePolicy(
     revalidatePath(`/policies/${id}`);
     return { type: "success", title: "Scope policy updated" };
   }
-  console.error(await response.text());
-  const msg = await response.json();
+  const msg = await response.text();
+  logger.error(msg);
   return {
     type: "error",
     title: "Cannot update scope policy",

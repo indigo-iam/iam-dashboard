@@ -12,6 +12,7 @@ import {
 } from "@/models/groups";
 import { authFetch, getItem } from "@/utils/fetch";
 import { settings } from "@/config";
+import { logger } from "@/utils/logger";
 import { Paginated } from "@/models/pagination";
 import { ScimReference } from "@/models/scim";
 import { Notification } from "@/components/toaster";
@@ -30,7 +31,7 @@ export async function fetchGroup(groupID: string) {
   if (response.ok) {
     return (await response.json()) as Group;
   }
-  console.error(
+  logger.error(
     `failed to fetch group '${groupID}' with status '${response.status}'`
   );
 }
@@ -286,7 +287,7 @@ export async function fetchGroupManagers(groupId: string) {
     return await response.json();
   } else {
     const msg = await response.text();
-    console.error(
+    logger.error(
       `Failed to fetch groups manager with status: ${response.status}, ${msg}`
     );
   }

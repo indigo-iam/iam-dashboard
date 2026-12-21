@@ -21,6 +21,7 @@ import { OTLPHttpJsonTraceExporter, registerOTel } from "@vercel/otel";
 import { getMigrations } from "better-auth/db/migration";
 import { settings } from "./config";
 import { authConfig } from "./auth";
+import { logger } from "./utils/logger";
 import Database from "better-sqlite3";
 
 // prettier-ignore
@@ -52,13 +53,13 @@ function setupOtel() {
       "host.name": new URL(IAM_DASHBOARD_BASE_URL).hostname,
     },
   });
-  console.log(
+  logger.info(
     `Telemetry enabled, data will be sent to ${IAM_DASHBOARD_OTEL_EXPORTER_OTLP_ENDPOINT}`
   );
 }
 
 async function setupAuthDb() {
-  console.log("Initializing database schema...");
+  logger.info("Initializing database schema...");
   globalThis.db = new Database(":memory:");
   const migrations = await getMigrations(authConfig(db));
   const { toBeCreated, toBeAdded, runMigrations } = migrations;
@@ -67,12 +68,11 @@ async function setupAuthDb() {
       await runMigrations();
     } catch (e) {
       const msg = e instanceof Error ? e.message : e;
-      console.error("Failed to run database migrations, exit! error:", msg);
+      logger.error(`Failed to run database migrations, exit! error: ${msg}`);
     }
-    console.log("Done.");
   } else {
     // it should be logged only for not in memory databases
-    console.log("Database already initialized, nothing to do.");
+    logger.info("Database already initialized, nothing to do.");
   }
 }
 
@@ -80,4 +80,5 @@ async function setupAuthDb() {
 export async function register() {
   await setupAuthDb();
   setupOtel();
+  logger.info("Application is ready");
 }

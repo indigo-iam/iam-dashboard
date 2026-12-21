@@ -149,6 +149,7 @@ IAM_DASHBOARD_OTEL_EXPORTER_OTLP_ENDPOINT="https://your.otel.example/collector"
 IAM_DASHBOARD_ORGANIZATION_NAME="INFN DataCloud"         # default "cnafsd"
 IAM_DASHBOARD_POLICY_URL="https://example.org/policy"    # default undefined
 IAM_DASHBOARD_SUPPORT_URL="https://example.org/support"  # default undefined
+IAM_DASHBOARD_LOG_LEVEL="info" # "debug", "info", "warn" , "error"
 ```
 
 To start the application execute:

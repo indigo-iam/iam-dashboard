@@ -123,9 +123,7 @@ const indigoIam = () =>
 
           // 2. Check if the users received admin scopes
           if (data.scope?.includes("iam:admin")) {
-            logger.debug(
-              "Logged as admin, refreshing token with down scopes."
-            );
+            logger.debug("Logged as admin, refreshing token with down scopes.");
             // 3. Refresh the token with lower scopes
             return await refreshAccessToken(
               tokens.refreshToken,
@@ -227,7 +225,19 @@ export const authConfig = (db: Database.Database) => {
                 "failed to get user info: access token not found"
               );
             }
+            const user =
+              (await ctx.context.internalAdapter.findUserById(
+                sessionData.userId
+              )) || undefined;
+
+            if (!user) {
+              throw new TypeError("user not found");
+            }
+
             const hasRoleAdmin = await fetchRoleAdmin(accessToken);
+            logger.info(
+              `User ${formatUser({ ...user, sub: user.id })} logged in`
+            );
             return {
               data: {
                 ...sessionData,
@@ -337,8 +347,9 @@ export async function updateAccessToken(newScope: string) {
   if (!session) {
     logger.error("Cannot update tokens: session not found");
   }
-
+  const user = session?.user;
   const refreshToken = session?.session.refreshToken;
+
   if (!refreshToken) {
     logger.error("Cannot update tokens: refresh token not found");
     return;
@@ -354,10 +365,14 @@ export async function updateAccessToken(newScope: string) {
       refreshTokenExpiresAt: tokens.refreshTokenExpiresAt,
       scope: tokens.scopes?.join(" "),
     });
-    logger.debug(`Tokens updated successfully with scope: '${newScope}'`);
+    logger.info(
+      `User ${formatUser(user)} refreshed access token with new scopes: '${newScope}'`
+    );
     return tokens.accessToken;
   } catch (e) {
-    logger.error(`Failed to refresh access token: ${e}`);
+    logger.error(
+      `Failed to refresh access token for user ${formatUser(user)}, scopes '${newScope}': ${e}`
+    );
     return null;
   }
 }
@@ -379,8 +394,15 @@ export async function signIn() {
 }
 
 export async function signOut() {
+  const session = await getSession();
   await auth.api.signOut({ headers: await headers() });
   const cookiesStore = await cookies();
   cookiesStore.delete("JSESSIONID"); // With Redis disabled
   cookiesStore.delete("SESSION"); // With Redis enabled
+  const user = session?.user;
+  logger.info(`User ${formatUser(user)} logged out`);
+}
+
+function formatUser(user: User | undefined) {
+  return `'${user?.name}' ('email: ${user?.email}', sub: '${user?.id}')`;
 }
